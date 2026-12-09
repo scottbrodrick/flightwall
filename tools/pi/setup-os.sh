@@ -42,8 +42,8 @@ ok "Packages up to date"
 
 say "3/6 Installing build tools"
 apt-get install -y --no-install-recommends \
-  git build-essential cmake python3-dev python3-venv python3-pip cython3
-ok "git, compiler, cmake, Python headers, venv, Cython installed"
+  git build-essential cmake python3-dev python3-venv python3-pip cython3 python3-pil
+ok "git, compiler, cmake, Python headers, venv, Cython, Pillow (with its C headers) installed"
 
 say "4/6 Time zone"
 timedatectl set-timezone "$TZ_NAME"
