@@ -6,7 +6,7 @@ Last updated: 2026-12-09. Prices and delivery status are blank until Scott suppl
 
 | # | Component | Manufacturer / model | Qty | Supplier | Price | Purchase | Delivery | Compatibility notes |
 |---|---|---|---|---|---|---|---|---|
-| H1 | 64×64 RGB LED matrix, P3 (3 mm), HUB75 | WatangTech, Amazon ASIN B0FCYCBN3L (ASSUMPTION: this listing — confirm) | 3 (OPEN: confirm qty) | Amazon | — | Ordered | — | See §2. Chipset, scan type, power unverified. |
+| H1 | 64×64 RGB LED matrix, P3 (3 mm), HUB75E, board P3-64x64-2012-20B-1.2 QD | WatangTech, Amazon ASIN B0FCYCBN3L (ASSUMPTION: this listing — confirm) | 3 (OPEN: confirm qty) | Amazon | — | Ordered | At least 1 received (photo 2026-12-09) | See §2. HUB75E, 1/32 scan, 5 V confirmed; driver chips and power draw unverified. |
 | H2 | Raspberry Pi 4 Model B, 2 GB | Raspberry Pi Ltd | 1 | PiShop | — | Ordered | — | CONFIRMED supported by bonnet (Adafruit guide). 2 GB is enough for this workload (ASSUMPTION, verify in Phase 2). |
 | H3 | Triple LED Matrix Bonnet for Raspberry Pi with HUB75 | Adafruit #6358 | 1 | DigiKey | — | Ordered | — | See §3. |
 | H4 | HighPi Pro 5V cooling fan | HighPi / PiShop | 1 | PiShop | — | Ordered | — | OPEN: mounts on a HighPi case — confirm it can be used without that case and whether its header connection conflicts with the bonnet occupying the GPIO header. |
@@ -17,28 +17,41 @@ Excluded: the CanaKit Raspberry Pi belongs to another project.
 
 ## 2. WatangTech 64×64 panels — verification status
 
-The Amazon listing title reads "WatangTech 64x64 RGB LED Matrix Panel P3.0 3mm Pitch HUB75".
-Amazon blocks automated page reads, so the rest of the listing has not been checked.
+Sources: Amazon listing title ("WatangTech 64x64 RGB LED Matrix Panel P3.0 3mm Pitch HUB75"; the rest
+of the page blocks automated reads) and Scott's photo of the back of one panel (2026-12-09).
+
+From the photo: board silkscreen **P3-64x64-2012-20B-1.2 QD**, batch label **P3-HS260710-500**, a
+"QC PASS" sticker, input connector marked **HUB75E** (left), a second 2×8 connector marked **OUT**
+(right, so panels can be chained), a **4-pin power header marked +5V / GND**, two data halves (upper and
+lower) each with 12 column-driver chips (CR/CG/CB groups), 8 row-driver chips (UT1–UT8) down the middle,
+four 220 µF / 10 V capacitors, and many brass threaded inserts in the plastic frame. Chip part numbers
+are not legible at this resolution.
 
 | Spec | Value | Status | How to verify |
 |---|---|---|---|
-| Resolution | 64×64 | CONFIRMED (listing title) | — |
-| Pixel pitch | 3.0 mm | CONFIRMED (listing title) | Measure with ruler |
-| Panel size | 192 × 192 mm (64 × 3 mm) | ASSUMPTION (derived from pitch) | Measure; check bezel overhang |
+| Resolution | 64×64 | CONFIRMED (listing + board name) | — |
+| Pixel pitch | 3.0 mm | CONFIRMED (listing + "P3" board name) | — |
+| Panel size | 192 × 192 mm (64 × 3 mm) | ASSUMPTION (derived from pitch; frame looks flush) | Measure |
 | Assembled display | 576 × 192 mm (22.7 × 7.6 in) | ASSUMPTION | Measure after assembly |
-| Interface | HUB75 (2×8 IDC), with E address line | Interface CONFIRMED; E line ASSUMPTION | Inspect connector silkscreen for "E" |
-| Scan | 1/32 | ASSUMPTION (standard for 64×64 P3; Waveshare equivalent is 1/32) | Silkscreen / listing / test |
-| Column driver chip | unknown | OPEN | Read chip markings on the back (e.g. ICN2037, FM6126A, ICN2038S, DP5125, MBI5124) |
-| Row decoder | unknown | OPEN | Chip markings (e.g. 74HC138 vs. SM5368/ICN2013 shift-register type) |
-| Supply voltage | 5 V DC | ASSUMPTION | Label on power header |
-| Max power | ~20 W / 4 A per panel (full white, max brightness) | ASSUMPTION (Waveshare P3 64×64 spec used as proxy) | Measure in Phase 3 |
-| Weight, mounting | magnet screws / M3 posts | OPEN | Inspect |
+| Interface | HUB75E (2×8 IDC with E address line), IN + OUT | CONFIRMED (silkscreen) | — |
+| E-line pin | Pin 8 (where plain HUB75 has GND) | CONFIRMED from OUT-connector labels (G1 GND G2 **LE** LB LD LAT GND / R1 B1 R2 B2 LA LC CLK OE) | Set the bonnet's E switch to the pin-8 position; if rows overlap, try the other |
+| Scan | 1/32 | CONFIRMED by inference: 5 address lines (A–E) on a 64-row panel with two data halves = 32 multiplexed rows | Phase 3 test |
+| Column driver chip | unknown (24 × ~24-pin SSOP) | OPEN | Close-up photo of one chip's top marking |
+| Row driver / decoder | unknown (8 × 16-pin UT chips; U2 near 4.7 k resistor) | OPEN | Close-up photo of a UT chip and U2 |
+| Supply voltage | 5 V DC | CONFIRMED (header silkscreen +5V/GND) | — |
+| Power connector | 4-pin header (2 × +5V, 2 × GND, ASSUMPTION on pin split) | Header CONFIRMED | Check included power pigtail |
+| Max power | ~20 W / 4 A per panel (full white, max brightness) | ASSUMPTION (Waveshare P3 64×64 spec as proxy) | Measure in Phase 3 |
+| Mounting | Brass threaded inserts in frame (size likely M3) + 4 large round posts (likely magnet screw sockets) | Inserts CONFIRMED; thread size ASSUMPTION | Test-fit an M3 screw |
+| Orientation | Arrows on PCB show data flow left→right and display "up" | CONFIRMED (silkscreen) | Mount all three panels with arrows matching |
 | Included cables | HUB75 ribbon + power pigtail | ASSUMPTION | Unbox |
+| Quantity | 3 | OPEN | Scott to confirm |
 
-**Why the chips matter:** rpi-rgb-led-matrix supports most panels with default settings, but some
-driver chips (FM6126A, FM6127) need `--led-panel-type=FM6126A`, and some row decoders need a
-different `--led-row-addr-type`. Wrong settings show a blank, garbled or half-lit panel, not damage.
-When the panels arrive, photograph the back of one panel (all chips readable) and the connector labels.
+**Why the chips still matter:** rpi-rgb-led-matrix runs most panels with default settings, but some
+driver chips (FM6126A, FM6127) need `--led-panel-type=FM6126A`, and some row drivers need a different
+`--led-row-addr-type` (e.g. shift-register types such as DP32020 / SM5368 / ICN2013 instead of a
+74HC138-style decoder). Wrong settings show a blank, garbled or half-lit panel, not damage, so this
+can also be settled by trial in Phase 3. A sharp close-up of one large chip and one UT chip would let
+us set it correctly first time.
 
 ## 3. Adafruit Triple LED Matrix Bonnet #6358 — verified from Adafruit's guide
 
@@ -60,7 +73,7 @@ Source: learn.adafruit.com/adafruit-triple-led-matrix-bonnet-for-raspberry-pi-wi
 ## 4. Compatibility summary
 
 - Pi 4 + bonnet #6358: CONFIRMED compatible.
-- Bonnet + 64×64 HUB75 panels: CONFIRMED in principle; exact panel chipset OPEN.
+- Bonnet + these 64×64 HUB75E panels: CONFIRMED in principle (E line on pin 8, 1/32 scan); driver chipset OPEN.
 - Topology: one panel per port, three ports in parallel (DECISION, see D-004). This gives the best
   refresh rate the bonnet offers because each port only drives 64×64.
 - HighPi Pro fan + bonnet on the same header: OPEN.
@@ -107,7 +120,7 @@ The Pi stays on its own USB-C adapter during bench testing (DECISION).
 ## 7. Open hardware questions
 
 1. Exact quantity of WatangTech panels ordered (3 likely).
-2. Panel driver/row chips and scan type (needs a photo when they arrive).
+2. Panel column/row driver chip part numbers (needs a close-up photo; scan type now confirmed 1/32).
 3. Panel power connector type and included cable gauge.
 4. Whether the HighPi Pro fan physically fits with the bonnet installed.
 5. Measured current at realistic content and at full white.

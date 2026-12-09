@@ -10,7 +10,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 ## Completed
 - [x] Requirements reviewed and recorded (REQUIREMENTS.md)
 - [x] Adafruit Triple Bonnet #6358 verified against manufacturer guide (HARDWARE.md §3)
-- [x] WatangTech panel: pitch/resolution confirmed from listing; remaining specs flagged OPEN
+- [x] WatangTech panel: pitch, HUB75E (E on pin 8), 1/32 scan, 5 V confirmed from listing + photo; driver chips still OPEN
 - [x] Data provider evaluation and recommendation (ARCHITECTURE.md §4)
 - [x] Proposed architecture, repo layout, decisions log
 - [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
