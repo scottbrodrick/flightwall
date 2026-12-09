@@ -17,6 +17,9 @@ All significant changes. Format loosely follows Keep a Changelog.
   generic airline badges (no trademarked logos committed).
 - Tests: rendering golden images, data-honesty rules, simulator geometry, re-tiling, status (73 total).
 
+### Verified — 2026-12-09
+- Phase 2 complete: Raspberry Pi set up and `tools/pi/check-pi.sh` passed 16/16 on Scott's Pi (TESTING.md).
+
 ### Fixed — 2026-12-09
 - Pi setup: rgbmatrix bindings failed to build (`Imaging.h` missing). setup-os.sh now installs `python3-pil`; install-dev.sh checks for the header, builds the venv with `--system-site-packages` (recreating an old one) and verifies Pillow is the system copy; check-pi.sh checks it too (D-020).
 
