@@ -4,6 +4,9 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Fixed — 2026-12-09
+- Pi setup: rgbmatrix bindings failed to build (`Imaging.h` missing). setup-os.sh now installs `python3-pil`; install-dev.sh checks for the header, builds the venv with `--system-site-packages` (recreating an old one) and verifies Pillow is the system copy; check-pi.sh checks it too (D-020).
+
 ### Added — 2026-12-09 (Phase 2)
 - docs/PI_SETUP.md: step-by-step Raspberry Pi setup from the Mac (Imager, SSH key, read-only deploy key).
 - tools/pi/setup-os.sh: package updates, build tools, time zone, on-board audio off, CPU core 3 reserved for LED refresh.

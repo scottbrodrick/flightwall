@@ -13,3 +13,4 @@ confirmed or removed as we test.
 | Lightning-bolt icon / `get_throttled` ≠ 0 | Pi under-voltage | Use 5.1 V/3 A supply; in final build raise PSU trim to ~5.15 V, shorten/thicken Pi feed |
 | Colors dim/reddish when lots of white | Voltage drop on panel power | Thicker/shorter wires, check fuse holder contacts |
 | Web UI unreachable | Pi IP changed | Use `flightwall.local` (mDNS) or set DHCP reservation in router |
+| `install-dev.sh`: `fatal error: Imaging.h: No such file or directory` building rgbmatrix | Pillow's C headers not installed | `sudo apt install -y python3-pil`, then re-run `tools/pi/install-dev.sh` (D-020) |

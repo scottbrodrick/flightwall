@@ -52,6 +52,8 @@ fi
 [[ -x $HOME/src/rpi-rgb-led-matrix/examples-api-use/demo ]] && P "LED demo program built" || F "LED demo program not built (run install-dev.sh)"
 if [[ -x $VENV/bin/python ]]; then
   "$VENV/bin/python" -c "import rgbmatrix" 2>/dev/null && P "rgbmatrix Python module imports" || F "rgbmatrix does not import"
+  pil=$("$VENV/bin/python" -c "import PIL; print(PIL.__file__)" 2>/dev/null)
+  [[ $pil == /usr/lib/python3/* ]] && P "Pillow is the system package (matches rgbmatrix build)" || F "Pillow not from system package: ${pil:-not importable}"
   "$VENV/bin/python" -c "import flightwall" 2>/dev/null && P "flightwall package imports" || F "flightwall does not import"
   if out=$(cd "$REPO_ROOT" && "$VENV/bin/python" -m pytest -q 2>&1 | tail -1); then P "pytest: $out"; else F "pytest: $out"; fi
 else
