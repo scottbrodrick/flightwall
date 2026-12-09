@@ -7,7 +7,7 @@ Last updated: 2026-12-09. Prices and delivery status are blank until Scott suppl
 | # | Component | Manufacturer / model | Qty | Supplier | Price | Purchase | Delivery | Compatibility notes |
 |---|---|---|---|---|---|---|---|---|
 | H1 | 64×64 RGB LED matrix, P3 (3 mm), HUB75E, board P3-64x64-2012-20B-1.2 QD | WatangTech, Amazon ASIN B0FCYCBN3L (ASSUMPTION: this listing — confirm) | 2 (design is 2 panels, D-019) | Amazon | — | Ordered | At least 1 received (photo 2026-12-09) | See §2. HUB75E, 1/32 scan, 5 V confirmed; driver chips and power draw unverified. |
-| H2 | Raspberry Pi 4 Model B, 2 GB | Raspberry Pi Ltd | 1 | PiShop | — | Ordered | — | CONFIRMED supported by bonnet (Adafruit guide). 2 GB is enough for this workload (ASSUMPTION, verify in Phase 2). |
+| H2 | Raspberry Pi 4 Model B, 2 GB | Raspberry Pi Ltd | 1 | PiShop | — | Ordered | Received | CONFIRMED supported by bonnet (Adafruit guide). Rev 1.5; set up and verified 2026-12-09 (1652 MB free at idle). Memory under full load still to measure in Phase 5. |
 | H3 | Triple LED Matrix Bonnet for Raspberry Pi with HUB75 | Adafruit #6358 | 1 | DigiKey | — | Ordered | — | See §3. |
 | H4 | HighPi Pro 5V cooling fan | HighPi / PiShop | 1 | PiShop | — | Ordered | — | OPEN: mounts on a HighPi case — confirm it can be used without that case and whether its header connection conflicts with the bonnet occupying the GPIO header. |
 | H5 | 5.1 V / 3 A USB-C power supply, UL-listed | (Raspberry Pi official, ASSUMPTION) | 1 | PiShop | — | Ordered | — | Bench/development power for the Pi only (DECISION). |
@@ -78,7 +78,7 @@ Source: learn.adafruit.com/adafruit-triple-led-matrix-bonnet-for-raspberry-pi-wi
 - Topology: one panel per port, ports 1 and 2 in parallel, port 3 spare (PROPOSED, see D-004). This gives the best
   refresh rate the bonnet offers because each port only drives 64×64.
 - HighPi Pro fan + bonnet on the same header: OPEN.
-- Raspberry Pi OS Lite 64-bit + rpi-rgb-led-matrix on Pi 4: CONFIRMED widely used; validate in Phase 2.
+- Raspberry Pi OS Lite 64-bit (Debian 13 trixie) + rpi-rgb-led-matrix on Pi 4: TESTED 2026-12-09 (builds and imports; panels untested until Phase 3).
 
 ## 5. Power budget (preliminary — to be replaced by measurements)
 

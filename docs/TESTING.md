@@ -26,8 +26,9 @@ Run: `pytest` from the repo root. Live APIs are never called in tests; recorded 
 Results are recorded with date, who performed it, and measurements.
 
 ### Phase 2 — Raspberry Pi setup (procedure: PI_SETUP.md)
-- [ ] Pi OS Lite 64-bit boots; `ssh flightwall` works by key from the Mac, no password.
+- [x] Pi OS Lite 64-bit boots; `ssh flightwall` works by key from the Mac, no password. — **PASSED 2026-12-09 (Scott)**
 - [ ] `tools/pi/check-pi.sh` passes with 0 FAIL (64-bit, Wi-Fi, DNS, audio off, isolcpus, `get_throttled=0x0`, LED demo built, `rgbmatrix` imports, pytest passes, git fetch via deploy key). Paste output here with date.
+  - [x] **PASSED 2026-12-09 16:37 CST (Scott): 16 passed, 0 warnings, 0 failed.** Pi 4 Model B Rev 1.5, Debian 13 (trixie) Raspberry Pi OS Lite 64-bit, kernel 6.18.65+rpt-rpi-v8, 1844 MB RAM (1652 MB available), 512 GB temporary card (469 GB root), Wi-Fi signal -24 dBm, SoC 49.1 °C idle without fan, `get_throttled=0x0`, rgbmatrix at faa35bb, pytest 23 passed. First install attempt failed on missing Pillow headers; fixed by D-020 (PR #4).
 
 ### Phase 3 — display
 - [ ] Inspect each panel: chips, connector labels, physical damage. Photograph back.
