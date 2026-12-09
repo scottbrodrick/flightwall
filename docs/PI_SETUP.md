@@ -39,26 +39,34 @@ This key is how the Mac logs in to the Pi without a password. The private half (
 
 ## Step 2 — Flash the card with Raspberry Pi Imager (10–15 min)
 
-1. Install Raspberry Pi Imager from <https://www.raspberrypi.com/software/> (or
-   `brew install --cask raspberry-pi-imager`) and open it. Insert the microSD card.
-2. **Device:** Raspberry Pi 4.
-3. **Operating system:** *Raspberry Pi OS (other)* → **Raspberry Pi OS Lite (64-bit)**.
-   (Lite = no desktop. The LED library's author strongly advises against running a desktop.)
-4. **Storage:** pick the microSD card. Double-check it is the card, not another drive.
-5. **Customisation** (Imager asks "apply OS customisation settings?" or shows the settings as wizard
-   pages, depending on the Imager version). Set:
+Copy the Mac's public key to the clipboard first (prints nothing):
 
-   | Setting | Value |
-   |---|---|
-   | Hostname | `flightwall` |
-   | Username | your choice, e.g. `scott` (lower-case). Pick a real password too — it's needed for `sudo` |
-   | Wi-Fi | your network name (SSID) and password; Wi-Fi country **US** |
-   | Locale / time zone | `America/Chicago`, keyboard `us` |
-   | SSH | **Enable SSH**, choose **public-key authentication only**, and paste/load the contents of `~/.ssh/id_ed25519.pub` (Imager usually offers to read it automatically) |
-   | Raspberry Pi Connect | off (not needed) |
-   | Telemetry | your choice |
+```bash
+pbcopy < ~/.ssh/id_ed25519.pub
+```
 
-6. Write. Imager erases the card, writes and verifies it (5–10 min). Eject when it says so.
+1. Install Raspberry Pi Imager from <https://www.raspberrypi.com/software/> (drag it to
+   Applications) and open it. Insert the microSD card; if macOS asks about the card, click Ignore.
+2. Work down Imager's tabs, clicking **Next** after each:
+   - **Device:** Raspberry Pi 4.
+   - **OS:** *Raspberry Pi OS (other)* → **Raspberry Pi OS Lite (64-bit)**.
+     (Lite = no desktop. The LED library's author strongly advises against running a desktop.)
+   - **Storage:** the microSD card (check the size; never pick another drive). Large cards
+     (e.g. 512 GB) are fine.
+   - **Customisation** sub-tabs:
+
+     | Sub-tab | Value |
+     |---|---|
+     | Hostname | `flightwall` |
+     | Localisation | capital city Washington, D.C.; time zone **America/Chicago**; keyboard `us` |
+     | User | lower-case username, e.g. `scott`, and a password (needed for `sudo`) |
+     | Wi-Fi | **Secure network**; SSID and password exactly as written; Hidden SSID unchecked |
+     | Remote access | **Enable SSH** → **Use public key authentication** → paste (⌘V) the key → **Add** |
+     | Raspberry Pi Connect | off |
+     | Interfaces & Features (if shown) | all off |
+
+   - **Writing:** review the summary → **Write** → **I understand, erase and write**. Let it write
+     and verify (5–10 min), then **Finish** and remove the card.
 
 ## Step 3 — First boot (5 min)
 
