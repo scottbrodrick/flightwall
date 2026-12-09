@@ -13,7 +13,7 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
  └─────────────────────────┘        │       (+fallback)      (geo.py)   (cache.py/SQLite)│      │
                                     │                                                   ▼      │
                                     │  LogoStore ───────────────────────────────► Renderer     │
-                                    │                                        (Pillow 192×64)   │
+                                    │                                        (Pillow 128×64)   │
                                     │                                               │          │
                                     │            ┌────────────────┬─────────────────┤          │
                                     │            ▼                ▼                 ▼          │
@@ -21,7 +21,7 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
                                     │  (rpi-rgb-led-matrix)  (/run/…/frame.png) (SQLite)       │
                                     └────────────┬─────────────────┬──────────────────────────┘
                                                  │ GPIO            │ state.json + frame.png
-                                      Triple Bonnet → 3 panels     ▼
+                                      Triple Bonnet → 2 panels     ▼
                                                     ┌─────────────────────────────────────┐
               Mac / PC / iPhone / iPad (LAN) ─────► │ flightwall-web (FastAPI, unprivileged)│
                                                     │ settings, live preview, diagnostics  │
@@ -41,9 +41,9 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
 | `cache` | TTL cache: in-memory LRU in front of SQLite table; negative caching | sqlite3 |
 | `selection` | Filter (radius, altitude, category, staleness, ground), rank by distance, hysteresis + minimum dwell to prevent flip-flopping | geo, models |
 | `status` (in selection) | Climbing / cruising / descending from `baro_rate` with deadband (±300 fpm), fallback to altitude trend | models |
-| `render` | Layouts (standard, private/GA, military, idle clock, message), themes (color palettes), BDF fonts, icons; pure function `DisplayState -> PIL.Image(192×64)` | Pillow |
+| `render` | Layouts (standard, private/GA, military, idle clock, message), themes (color palettes), BDF fonts, icons; pure function `DisplayState -> PIL.Image(128×64)` | Pillow |
 | `logos` | Map airline ICAO → 64×64 / 32×32 pixel-art PNG; fallback text badge when no logo | Pillow |
-| `display` | `Display.show(image)`: `MatrixDisplay` (re-tiles 192×64 → 64×192 for parallel ports, brightness), `SimulatorDisplay` (PNG/HTML with LED dot rendering, panel seams, physical scale), `NullDisplay` (tests) | rgbmatrix (Pi only) |
+| `display` | `Display.show(image)`: `MatrixDisplay` (re-tiles 128×64 → 64×128 for parallel ports, brightness), `SimulatorDisplay` (PNG/HTML with LED dot rendering, panel seams, physical scale), `NullDisplay` (tests) | rgbmatrix (Pi only) |
 | `storage` | Flight history (one row per aircraft shown), API usage counters; WAL, batched commits | sqlite3 |
 | `system` | Health (last successful fetch, frame age, CPU temp, throttling flags via `vcgencmd`), systemd watchdog pings, uptime | stdlib |
 | `web` | FastAPI app: settings forms, live preview (polls frame.png), history, diagnostics, restart (via polkit-limited `systemctl restart`) | fastapi, uvicorn |
@@ -93,25 +93,28 @@ show "PRIVATE" only when the data says so, otherwise "—".
 
 ## 5. Display layout (first draft, refined in Phase 4)
 
-192×64 px. Panel seams at x = 64 and x = 128 (layouts avoid placing small text across a seam where
-the physical gap might show — verify gap in Phase 3).
+128×64 px (D-019), one panel seam at x = 64 (avoid splitting small glyphs across it if the physical
+gap shows — verify in Phase 3). Half the width of the original plan, so the layout uses a compact
+fixed page plus an optional rotating detail line instead of showing every field at once.
 
 ```
-x: 0                63|64                           127|128                          191
-  ┌──────────────────┬──────────────────────────────────────────────────────────────┐
-  │                  │ ORD  ──✈──  LAX                     (amber codes, 9–10 px font) │ y 0-12
-  │   AIRLINE LOGO   │ Chicago        Los Angeles          (white, 5×7 font)          │ y 14-21
-  │    (48×48)       │ Boeing 737-800                       (white)                   │ y 24-31
-  │                  │ 12,350 ft   285 kt   NE 045°         (light blue)               │ y 34-41
-  │                  │ 2.3 mi   ▲ CLIMBING                  (green status)            │ y 44-51
-  │  UA 1234 (white) │ United Airlines                      (white, dim)              │ y 54-61
-  └──────────────────┴──────────────────────────────────────────────────────────────┘
+x: 0                   31|32                                   63|64                               127
+  ┌──────────────────────┬───────────────────────────────────────────────────────────────────────┐
+  │   LOGO 32×32         │ UA1234                     (white, 7–8 px bold)          ▲ CLIMB (green)│ y 0-9
+  │                      │ United Airlines            (white dim, 5 px)                            │ y 11-17
+  │                      │ Boeing 737-800             (white, 5 px)                                │ y 20-26
+  ├──────────────────────┴───────────────────────────────────────────────────────────────────────┤
+  │ ORD ──✈── LAX                                       (amber codes, 8–9 px)                       │ y 34-43
+  │ Chicago → Los Angeles   ⟳ rotates with: 12,350 ft · 285 kt · NE 045° · 2.3 mi (light blue)      │ y 46-52
+  │ 12,350ft  285kt  2.3mi                              (light blue, always visible)               │ y 56-62
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Private/GA variant: registration (e.g. N123AB) large in place of flight number, type + operator,
-no route line if none is known. Colors: amber/gold airport codes, light blue statistics, white
-primary info, green tracking status (spec §4). Exact palette tuned on real panels behind the
-acrylic, since LED gamma and tint change perceived color.
+At a 4-px-wide font, one 128-px line holds about 30 characters; a 5×7 font about 21. Long city
+names rotate every few seconds rather than shrinking. Private/GA variant: registration (e.g. N123AB)
+replaces the flight number, operator/type replace airline, no route line if none is known. Colors:
+amber/gold airport codes, light blue statistics, white primary info, green tracking status (spec §4).
+Palette is tuned on the real panels behind the acrylic.
 
 ## 6. Technology evaluation
 
@@ -128,6 +131,6 @@ acrylic, since LED gamma and tint change perceived color.
 
 ## 7. Matrix configuration starting point (to validate in Phase 3)
 
-`--led-rows=64 --led-cols=64 --led-chain=1 --led-parallel=3 --led-gpio-mapping=regular
+`--led-rows=64 --led-cols=64 --led-chain=1 --led-parallel=2 --led-gpio-mapping=regular
 --led-slowdown-gpio=4 --led-pwm-bits=11` plus `--led-panel-type` / `--led-row-addr-type` only if the
 panel chips require them. Bonnet's E-line switch per Adafruit guide.

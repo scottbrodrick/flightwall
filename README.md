@@ -1,8 +1,8 @@
 # FlightWall
 
-A wall-mounted, 192×64-pixel full-color LED display that shows the aircraft closest to home in
+A wall-mounted, 128×64-pixel full-color LED display that shows the aircraft closest to home in
 Naperville, IL: airline logo, flight number, route, aircraft type, altitude, speed, heading,
-distance and climb/cruise/descent status. It runs on a Raspberry Pi 4 driving three 64×64 HUB75
+distance and climb/cruise/descent status. It runs on a Raspberry Pi 4 driving two 64×64 HUB75
 panels through an Adafruit Triple LED Matrix Bonnet, using free internet ADS-B data.
 
 > **Status:** Phase 1 (hardware verification and planning). No hardware has been tested yet.

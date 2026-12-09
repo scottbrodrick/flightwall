@@ -18,7 +18,7 @@ Run: `pytest` from the repo root. Live APIs are never called in tests; recorded 
 | Metadata cache: hit, miss, TTL expiry, negative caching | `tests/test_cache.py` | Planned (Phase 5) |
 | Rate limit / timeout / back-off / provider fallback | `tests/test_resilience.py` | Planned (Phase 5) |
 | Rendering: golden-image comparison per layout; text fits; no fabricated fields | `tests/test_render.py` | Planned (Phase 4) |
-| Matrix re-tiling 192×64 → 64×192 | `tests/test_display.py` | Planned (Phase 3/4) |
+| Matrix re-tiling 128×64 → 64×128 | `tests/test_display.py` | Planned (Phase 3/4) |
 | Web API: settings round-trip, validation errors | `tests/test_web.py` | Planned (Phase 6) |
 
 ## Manual hardware checklist
@@ -30,7 +30,7 @@ Results are recorded with date, who performed it, and measurements.
 - [ ] Bonnet E-line switch set; bonnet seated on standoffs.
 - [ ] Panel 1 alone on Port 1: demo runs, full 64×64, no ghosting or missing rows.
 - [ ] Repeat for each panel on each port (catches a bad panel or cable).
-- [ ] Two panels, then three panels in parallel: correct order left→right, orientation upright.
+- [ ] Both panels in parallel (ports 1 and 2): correct order left→right, orientation upright.
 - [ ] Color check: pure R, G, B, white, amber, light blue; gray ramp for gamma.
 - [ ] Refresh: library-reported refresh ≥ 200 Hz target; no visible flicker by eye and on phone camera.
 - [ ] Brightness range: readable at 10 %, comfortable at intended daytime level.
