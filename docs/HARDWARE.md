@@ -36,7 +36,7 @@ are not legible at this resolution.
 | Interface | HUB75E (2×8 IDC with E address line), IN + OUT | CONFIRMED (silkscreen) | — |
 | E-line pin | Pin 8 (where plain HUB75 has GND) | CONFIRMED from OUT-connector labels (G1 GND G2 **LE** LB LD LAT GND / R1 B1 R2 B2 LA LC CLK OE) | Set the bonnet's E switch to the pin-8 position; if rows overlap, try the other |
 | Scan | 1/32 | CONFIRMED by inference: 5 address lines (A–E) on a 64-row panel with two data halves = 32 multiplexed rows | Phase 3 test |
-| Column driver chip | unknown (24 × ~24-pin SSOP) | OPEN | Close-up photo of one CR/CG/CB chip's top marking — this decides whether `--led-panel-type=FM6126A` is needed |
+| Column driver chip | **FM6124EJ** (FuMan), 24-pin SSOP, 24 per panel (UR/UG/UB) | CONFIRMED (close-up photo 2026-12-09) | FM6124 behaves as a standard shift-register driver (listed as known-working by SmartMatrix); the special init (`--led-panel-type=FM6126A`) is for FM6126A/B, so we start with default panel type |
 | Input buffer (U2) | 74HC245 | CONFIRMED (close-up photo 2026-12-09) | — |
 | Row driver (UT1–UT8) | HX6016SPG, 16-pin SOP, 8 per panel | Marking CONFIRMED; function ASSUMPTION (row driver, from position/count). No public datasheet found | Phase 3: start with `--led-row-addr-type=0`; if rows are wrong, step through the other row-address types |
 | Supply voltage | 5 V DC | CONFIRMED (header silkscreen +5V/GND) | — |
@@ -47,7 +47,7 @@ are not legible at this resolution.
 | Included cables | HUB75 ribbon + power pigtail | ASSUMPTION | Unbox |
 | Quantity | 2 | CONFIRMED (Scott, 2026-12-09) | Design changed to 2 panels (D-019) |
 
-**Why the chips still matter:** rpi-rgb-led-matrix runs most panels with default settings, but some
+**Why the chips matter:** rpi-rgb-led-matrix runs most panels with default settings, but some
 driver chips (FM6126A, FM6127) need `--led-panel-type=FM6126A`, and some row drivers need a different
 `--led-row-addr-type` (e.g. shift-register types such as DP32020 / SM5368 / ICN2013 instead of a
 74HC138-style decoder). Wrong settings show a blank, garbled or half-lit panel, not damage, so this
@@ -121,7 +121,7 @@ The Pi stays on its own USB-C adapter during bench testing (DECISION).
 ## 7. Open hardware questions
 
 1. ~~Panel quantity~~ — resolved: 2 panels, 128×64 (D-019).
-2. Column driver chip part number (row driver HX6016SPG and buffer 74HC245 now known; scan 1/32).
+2. ~~Driver chips~~ — resolved: FM6124EJ column drivers, HX6016SPG row drivers, 74HC245 buffer. Row-address type for HX6016SPG to confirm in Phase 3.
 3. Panel power connector type and included cable gauge.
 4. Whether the HighPi Pro fan physically fits with the bonnet installed.
 5. Measured current at realistic content and at full white.
