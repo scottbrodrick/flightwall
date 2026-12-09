@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-09 · Current phase: **1 — Hardware verification and planning**
+Last updated: 2026-12-09 · Current phase: **2 — Raspberry Pi setup** (in progress; Phase 3 parts ordered)
 
 ## Summary
 Foundation established: requirements captured, repository layout and architecture proposed, bonnet
@@ -16,7 +16,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 - [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
 
 ## Waiting on Scott
-- Decide on the third panel (2 on hand, design needs 3).
+- Work through docs/PI_SETUP.md on the Pi and paste the `tools/pi/check-pi.sh` output into the project thread.
 - Purchase prices / delivery dates for the inventory.
 - Approve the remaining Phase 3 purchases (HARDWARE.md §6).
 
@@ -58,8 +58,8 @@ Only matrix-driver tuning, power, thermal and enclosure work truly needs the har
 - **Never** store API keys in the repo; `/etc/flightwall/secrets.env` on the Pi.
 
 ## Next step
-Order the Phase 3 items (HARDWARE.md §6) and microSD card; meanwhile Phase 4 starts with the
-simulator and data models.
+Phase 2: follow [PI_SETUP.md](PI_SETUP.md) (flash, SSH, deploy key, `setup-os.sh`, `install-dev.sh`,
+`check-pi.sh`). In parallel, Phase 4 starts with the display simulator on the Mac.
 
 ## Risks
 | Risk | Impact | Mitigation |
