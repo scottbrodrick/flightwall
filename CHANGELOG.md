@@ -17,6 +17,12 @@ All significant changes. Format loosely follows Keep a Changelog.
   generic airline badges (no trademarked logos committed).
 - Tests: rendering golden images, data-honesty rules, simulator geometry, re-tiling, status (73 total).
 
+### Added — 2026-12-09 (Phase 2)
+- docs/PI_SETUP.md: step-by-step Raspberry Pi setup from the Mac (Imager, SSH key, read-only deploy key).
+- tools/pi/setup-os.sh: package updates, build tools, time zone, on-board audio off, CPU core 3 reserved for LED refresh.
+- tools/pi/install-dev.sh: builds rpi-rgb-led-matrix (pinned at faa35bb, 2026-12-05) and its Python bindings into `.venv`, installs FlightWall, runs pytest.
+- tools/pi/check-pi.sh: read-only Phase 2 health check.
+
 ### Changed — 2026-12-09
 - **Display changed to two panels, 128×64** (D-019, Scott's decision): requirements, layout draft, topology (`--led-parallel=2`, port 3 spare), power budget (11 A worst case), PSU recommendation (Mean Well LRS-75-5), wiring diagram.
 - HARDWARE.md: panel quantity (2), column driver FM6124EJ, row driver HX6016SPG, input buffer 74HC245.

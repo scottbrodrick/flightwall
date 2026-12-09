@@ -68,7 +68,7 @@ and the physical size (384 × 192 mm). **True size** mode draws it at real-world
 one-time calibration against a credit card. Tick **raw frames** to see the 128×64 image itself.
 Sample flights live in `src/flightwall/sim/sample_flights.json` (invented data, clearly marked).
 
-Raspberry Pi setup instructions arrive in Phase 2 (see docs/PROJECT_STATUS.md).
+Raspberry Pi setup: follow [docs/PI_SETUP.md](docs/PI_SETUP.md) (scripts in `tools/pi/`).
 
 ## Documents
 
@@ -77,6 +77,7 @@ Raspberry Pi setup instructions arrive in Phase 2 (see docs/PROJECT_STATUS.md).
 | [PROJECT_STATUS](docs/PROJECT_STATUS.md) | Progress, roadmap, next steps |
 | [REQUIREMENTS](docs/REQUIREMENTS.md) | Functional and non-functional requirements |
 | [HARDWARE](docs/HARDWARE.md) | Inventory, compatibility, purchases |
+| [PI_SETUP](docs/PI_SETUP.md) | Step-by-step Raspberry Pi setup (Phase 2) |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Software and hardware architecture |
 | [WIRING](docs/WIRING.md) | Wiring diagrams and electrical specs |
 | [DECISIONS](docs/DECISIONS.md) | Design decisions and rationale |

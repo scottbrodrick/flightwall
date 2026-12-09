@@ -29,6 +29,10 @@ review the changed PNGs in the pull request.
 
 Results are recorded with date, who performed it, and measurements.
 
+### Phase 2 — Raspberry Pi setup (procedure: PI_SETUP.md)
+- [ ] Pi OS Lite 64-bit boots; `ssh flightwall` works by key from the Mac, no password.
+- [ ] `tools/pi/check-pi.sh` passes with 0 FAIL (64-bit, Wi-Fi, DNS, audio off, isolcpus, `get_throttled=0x0`, LED demo built, `rgbmatrix` imports, pytest passes, git fetch via deploy key). Paste output here with date.
+
 ### Phase 3 — display
 - [ ] Inspect each panel: chips, connector labels, physical damage. Photograph back.
 - [ ] Bonnet E-line switch set; bonnet seated on standoffs.
