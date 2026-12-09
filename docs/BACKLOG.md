@@ -2,7 +2,7 @@
 
 ## Now (Phase 1 → 2)
 - [ ] Scott: confirm panel quantity, prices, delivery dates
-- [ ] Scott: approve Phase 3 purchases (microSD, Mean Well LRS-100-5, fused distribution, wire, meter)
+- [ ] Scott: approve Phase 3 purchases (microSD, Mean Well LRS-75-5, fused distribution, wire, meter)
 - [ ] Create private GitHub repo and push foundation (pending approval)
 - [ ] Phase 2 setup guide: Imager settings, first boot, SSH key, matrix library build
 

@@ -16,10 +16,9 @@ with 23 passing tests. No hardware has been received or tested yet.
 - [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
 
 ## Waiting on Scott
-- Confirm panel quantity and purchase prices / delivery dates for the inventory.
-- Approve creating a private GitHub repository for this foundation.
+- Decide on the third panel (2 on hand, design needs 3).
+- Purchase prices / delivery dates for the inventory.
 - Approve the remaining Phase 3 purchases (HARDWARE.md §6).
-- Which computer will be the primary dev machine (Mac or PC)?
 
 ## Roadmap with completion criteria
 
@@ -28,7 +27,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 | 1 Planning | Verify parts, finalize preliminary architecture | All OPEN items in HARDWARE.md §7 #1–#4 answered; Phase 3 purchases approved; repo created | No |
 | 2 Pi setup | OS, Wi-Fi, SSH, dev access, libraries, git | Pi boots Pi OS Lite 64-bit; SSH by key from dev computer; `flightwall.local` resolves; rpi-rgb-led-matrix built; repo cloned and `pytest` passes on the Pi | Pi + SD card |
 | 3 LED testing | Prove panels + bonnet + power | Every item in TESTING.md Phase 3 checklist recorded with measurements; working matrix flags saved to config | Panels, PSU, distribution |
-| 4 Graphics + simulator | Native 192×64 layouts | Simulator renders all layouts from fixtures; golden-image tests pass; ≥ 25 common airline logos; Scott approves look on simulator, then on panels | No (panels for final check) |
+| 4 Graphics + simulator | Native 128×64 layouts | Simulator renders all layouts from fixtures; golden-image tests pass; ≥ 25 common airline logos; Scott approves look on simulator, then on panels | No (panels for final check) |
 | 5 Live tracking | Real data → correct aircraft | Provider + metadata + selection + cache implemented with tests; 24 h live run logs show ≤ 1 unwanted switch per hour and zero crashes; API usage within limits | No (Pi for soak) |
 | 6 Web panel | Control & diagnostics | All F-15 settings change behavior live and persist across restart; works on iPhone Safari + desktop; diagnostics page shows temp/uptime/API stats | Pi |
 | 7 Electrical + enclosure | Single cord, mounted in enclosure | D-007 decided; TESTING.md Phase 7 checklist passed; enclosure closed 4 h within thermal limits | Enclosure, power parts |
@@ -37,7 +36,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 Phases 4–6 software work can run in parallel with hardware phases 2–3.
 
 ## Can be built and tested now, before hardware arrives
-1. Display simulator (PNG + browser view with LED dots, seams, 576×192 mm scale).
+1. Display simulator (PNG + browser view with LED dots, seams, 384×192 mm scale).
 2. Data models, config loading/validation.
 3. Position providers and parsers, using recorded fixtures (and live calls from the dev computer).
 4. Selection algorithm, hysteresis, status classification.
@@ -49,8 +48,10 @@ Phases 4–6 software work can run in parallel with hardware phases 2–3.
 Only matrix-driver tuning, power, thermal and enclosure work truly needs the hardware.
 
 ## Recommended development environment
-- **Dev computer (Mac or PC):** Python 3.11+, VS Code with the Python and Remote-SSH extensions, git.
-  Develop and run the simulator locally — no Pi needed.
+- **Dev computer: Scott's Mac** (DECISION 2026-12-09; the PC works too if ever needed — nothing here is Mac-only).
+  Python 3.11+ (Homebrew or python.org), VS Code with the Python and Remote-SSH extensions, git,
+  Raspberry Pi Imager. Develop and run the simulator locally — no Pi needed. macOS's built-in
+  Bonjour resolves `flightwall.local` with no extra setup.
 - **Raspberry Pi:** Raspberry Pi OS Lite 64-bit flashed with Raspberry Pi Imager (pre-set hostname
   `flightwall`, Wi-Fi, SSH key, user). Edit/run on the Pi via VS Code Remote-SSH for hardware work.
 - **Source control:** private GitHub repo; the Pi pulls from it (deploy key, read-only).

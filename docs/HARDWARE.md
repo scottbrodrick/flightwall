@@ -6,7 +6,7 @@ Last updated: 2026-12-09. Prices and delivery status are blank until Scott suppl
 
 | # | Component | Manufacturer / model | Qty | Supplier | Price | Purchase | Delivery | Compatibility notes |
 |---|---|---|---|---|---|---|---|---|
-| H1 | 64×64 RGB LED matrix, P3 (3 mm), HUB75E, board P3-64x64-2012-20B-1.2 QD | WatangTech, Amazon ASIN B0FCYCBN3L (ASSUMPTION: this listing — confirm) | 3 (OPEN: confirm qty) | Amazon | — | Ordered | At least 1 received (photo 2026-12-09) | See §2. HUB75E, 1/32 scan, 5 V confirmed; driver chips and power draw unverified. |
+| H1 | 64×64 RGB LED matrix, P3 (3 mm), HUB75E, board P3-64x64-2012-20B-1.2 QD | WatangTech, Amazon ASIN B0FCYCBN3L (ASSUMPTION: this listing — confirm) | 2 (design is 2 panels, D-019) | Amazon | — | Ordered | At least 1 received (photo 2026-12-09) | See §2. HUB75E, 1/32 scan, 5 V confirmed; driver chips and power draw unverified. |
 | H2 | Raspberry Pi 4 Model B, 2 GB | Raspberry Pi Ltd | 1 | PiShop | — | Ordered | — | CONFIRMED supported by bonnet (Adafruit guide). 2 GB is enough for this workload (ASSUMPTION, verify in Phase 2). |
 | H3 | Triple LED Matrix Bonnet for Raspberry Pi with HUB75 | Adafruit #6358 | 1 | DigiKey | — | Ordered | — | See §3. |
 | H4 | HighPi Pro 5V cooling fan | HighPi / PiShop | 1 | PiShop | — | Ordered | — | OPEN: mounts on a HighPi case — confirm it can be used without that case and whether its header connection conflicts with the bonnet occupying the GPIO header. |
@@ -32,21 +32,22 @@ are not legible at this resolution.
 | Resolution | 64×64 | CONFIRMED (listing + board name) | — |
 | Pixel pitch | 3.0 mm | CONFIRMED (listing + "P3" board name) | — |
 | Panel size | 192 × 192 mm (64 × 3 mm) | ASSUMPTION (derived from pitch; frame looks flush) | Measure |
-| Assembled display | 576 × 192 mm (22.7 × 7.6 in) | ASSUMPTION | Measure after assembly |
+| Assembled display | 384 × 192 mm (15.1 × 7.6 in), 128×64 px | ASSUMPTION | Measure after assembly |
 | Interface | HUB75E (2×8 IDC with E address line), IN + OUT | CONFIRMED (silkscreen) | — |
 | E-line pin | Pin 8 (where plain HUB75 has GND) | CONFIRMED from OUT-connector labels (G1 GND G2 **LE** LB LD LAT GND / R1 B1 R2 B2 LA LC CLK OE) | Set the bonnet's E switch to the pin-8 position; if rows overlap, try the other |
 | Scan | 1/32 | CONFIRMED by inference: 5 address lines (A–E) on a 64-row panel with two data halves = 32 multiplexed rows | Phase 3 test |
-| Column driver chip | unknown (24 × ~24-pin SSOP) | OPEN | Close-up photo of one chip's top marking |
-| Row driver / decoder | unknown (8 × 16-pin UT chips; U2 near 4.7 k resistor) | OPEN | Close-up photo of a UT chip and U2 |
+| Column driver chip | **FM6124EJ** (FuMan), 24-pin SSOP, 24 per panel (UR/UG/UB) | CONFIRMED (close-up photo 2026-12-09) | FM6124 behaves as a standard shift-register driver (listed as known-working by SmartMatrix); the special init (`--led-panel-type=FM6126A`) is for FM6126A/B, so we start with default panel type |
+| Input buffer (U2) | 74HC245 | CONFIRMED (close-up photo 2026-12-09) | — |
+| Row driver (UT1–UT8) | HX6016SPG, 16-pin SOP, 8 per panel | Marking CONFIRMED; function ASSUMPTION (row driver, from position/count). No public datasheet found | Phase 3: start with `--led-row-addr-type=0`; if rows are wrong, step through the other row-address types |
 | Supply voltage | 5 V DC | CONFIRMED (header silkscreen +5V/GND) | — |
 | Power connector | 4-pin header (2 × +5V, 2 × GND, ASSUMPTION on pin split) | Header CONFIRMED | Check included power pigtail |
 | Max power | ~20 W / 4 A per panel (full white, max brightness) | ASSUMPTION (Waveshare P3 64×64 spec as proxy) | Measure in Phase 3 |
 | Mounting | Brass threaded inserts in frame (size likely M3) + 4 large round posts (likely magnet screw sockets) | Inserts CONFIRMED; thread size ASSUMPTION | Test-fit an M3 screw |
-| Orientation | Arrows on PCB show data flow left→right and display "up" | CONFIRMED (silkscreen) | Mount all three panels with arrows matching |
+| Orientation | Arrows on PCB show data flow left→right and display "up" | CONFIRMED (silkscreen) | Mount both panels with arrows matching |
 | Included cables | HUB75 ribbon + power pigtail | ASSUMPTION | Unbox |
-| Quantity | 3 | OPEN | Scott to confirm |
+| Quantity | 2 | CONFIRMED (Scott, 2026-12-09) | Design changed to 2 panels (D-019) |
 
-**Why the chips still matter:** rpi-rgb-led-matrix runs most panels with default settings, but some
+**Why the chips matter:** rpi-rgb-led-matrix runs most panels with default settings, but some
 driver chips (FM6126A, FM6127) need `--led-panel-type=FM6126A`, and some row drivers need a different
 `--led-row-addr-type` (e.g. shift-register types such as DP32020 / SM5368 / ICN2013 instead of a
 74HC138-style decoder). Wrong settings show a blank, garbled or half-lit panel, not damage, so this
@@ -62,7 +63,7 @@ Source: learn.adafruit.com/adafruit-triple-led-matrix-bonnet-for-raspberry-pi-wi
 | Pi compatibility | Any 40-pin Pi including Pi 4 and Pi 5; Pi 4/5 recommended | CONFIRMED |
 | Outputs | 3 parallel HUB75 ports ("active3" pinout); guide says connect Port 2 to the center panel | CONFIRMED |
 | Panel sizes | 16×32, 32×32, 32×64, 64×64 | CONFIRMED |
-| Pi 4 software | rpi-rgb-led-matrix with `--led-gpio-mapping=regular --led-parallel=3` | CONFIRMED |
+| Pi 4 software | rpi-rgb-led-matrix with `--led-gpio-mapping=regular --led-parallel=3` (we use `--led-parallel=2`) | CONFIRMED |
 | 64×64 address E | On-board slide switch selects E on IDC pin 4 or pin 8; try the other position if rows overlap | CONFIRMED |
 | Level shifting | 74AHCT245 3.3 V → 5 V | CONFIRMED |
 | Hardware PWM | "Quality" mode works without soldering; requires disabling Pi audio (`snd_bcm2835`) | CONFIRMED |
@@ -74,7 +75,7 @@ Source: learn.adafruit.com/adafruit-triple-led-matrix-bonnet-for-raspberry-pi-wi
 
 - Pi 4 + bonnet #6358: CONFIRMED compatible.
 - Bonnet + these 64×64 HUB75E panels: CONFIRMED in principle (E line on pin 8, 1/32 scan); driver chipset OPEN.
-- Topology: one panel per port, three ports in parallel (DECISION, see D-004). This gives the best
+- Topology: one panel per port, ports 1 and 2 in parallel, port 3 spare (PROPOSED, see D-004). This gives the best
   refresh rate the bonnet offers because each port only drives 64×64.
 - HighPi Pro fan + bonnet on the same header: OPEN.
 - Raspberry Pi OS Lite 64-bit + rpi-rgb-led-matrix on Pi 4: CONFIRMED widely used; validate in Phase 2.
@@ -83,9 +84,9 @@ Source: learn.adafruit.com/adafruit-triple-led-matrix-bonnet-for-raspberry-pi-wi
 
 | Load | Worst case | Expected typical (black background, ~60 % brightness) |
 |---|---|---|
-| 3 × panels | 3 × 4 A = 12 A | 1–3 A total (ASSUMPTION; mostly black pixels) |
+| 2 × panels | 2 × 4 A = 8 A | 1–2 A total (ASSUMPTION; mostly black pixels) |
 | Raspberry Pi 4 + fan | 3 A (PSU rating) | 0.7–1.2 A |
-| **Total at 5 V** | **15 A (75 W)** | **~2–4 A** |
+| **Total at 5 V** | **11 A (55 W)** | **~2–3 A** |
 
 Software will also cap brightness, which bounds worst-case current. Final sizing waits for Phase 3
 measurements (DECISION per requirements §10).
@@ -97,9 +98,9 @@ measurements (DECISION per requirements §10).
 | Item | Recommendation | Why | Status |
 |---|---|---|---|
 | High-endurance microSD, 32 GB | SanDisk High Endurance or Samsung PRO Endurance, 32 GB | Built for continuous writes | PROPOSED |
-| Bench 5 V supply for panels | **Mean Well LRS-100-5** (5 V, 18 A, enclosed, UL-recognized, adjustable output). Becomes the final supply if measurements allow. | Covers 12 A worst case + headroom; adjustable to compensate for drop | PROPOSED — see §7 |
+| Bench 5 V supply for panels | **Mean Well LRS-75-5** (5 V, 14 A, enclosed, UL-recognized, adjustable output — verify on datasheet before ordering). Becomes the final supply if measurements allow. | Covers 8 A panel worst case + Pi (11 A) with headroom; adjustable to compensate for drop | PROPOSED — see §7 |
 | AC cord for the PSU bench setup | 18 AWG 3-conductor grounded cord with ring/fork terminals, or have it wired by a qualified person | Mains — see WIRING.md safety notes | PROPOSED |
-| 5 V distribution | 2 × small bus bars or a fused DC distribution block (blade fuses), 14 AWG feed, 18 AWG branches | Safe one-to-three split | PROPOSED |
+| 5 V distribution | 2 × small bus bars or a fused DC distribution block (blade fuses), 14 AWG feed, 18 AWG branches | Safe one-to-two split (three branches if the Pi is fed from it later) | PROPOSED |
 | Blade fuses | 7.5 A per panel branch, 5 A for the Pi branch | Wire protection | PROPOSED |
 | Inexpensive DC clamp meter or inline USB-C / DC watt meter | e.g. a 5 V-capable DC clamp meter | Phase 3 power measurements | PROPOSED |
 | GPIO stacking header or short standoffs (M2.5) | To support bonnet over the Pi | Mechanical support while plugging cables | PROPOSED |
@@ -108,8 +109,8 @@ The Pi stays on its own USB-C adapter during bench testing (DECISION).
 
 ### Needed later (Phase 7) — do not buy yet
 
-- Enclosure (ready-made, matte black, ≥ 600 × 220 mm opening, ≥ 50 mm depth behind panels).
-  Candidates: deep panoramic shadow-box frame (8 × 24 in) or an aluminum display/sign cabinet.
+- Enclosure (ready-made, matte black, ≥ 400 × 210 mm opening, ≥ 50 mm depth behind panels).
+  Candidates: deep shadow-box frame (about 8 × 16 in) or an aluminum display/sign cabinet.
 - Smoked/LED-black transparent acrylic front cut to size (e.g. LED-specific black acrylic such as
   "Black LED" grades — PROPOSED, verify transmission ~ 30–50 %).
 - Single-cord power inlet (IEC C14 with fuse + switch) or an external listed adapter, per D-007.
@@ -119,8 +120,8 @@ The Pi stays on its own USB-C adapter during bench testing (DECISION).
 
 ## 7. Open hardware questions
 
-1. Exact quantity of WatangTech panels ordered (3 likely).
-2. Panel column/row driver chip part numbers (needs a close-up photo; scan type now confirmed 1/32).
+1. ~~Panel quantity~~ — resolved: 2 panels, 128×64 (D-019).
+2. ~~Driver chips~~ — resolved: FM6124EJ column drivers, HX6016SPG row drivers, 74HC245 buffer. Row-address type for HX6016SPG to confirm in Phase 3.
 3. Panel power connector type and included cable gauge.
 4. Whether the HighPi Pro fan physically fits with the bonnet installed.
 5. Measured current at realistic content and at full white.
