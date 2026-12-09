@@ -59,7 +59,7 @@ pbcopy < ~/.ssh/id_ed25519.pub
      |---|---|
      | Hostname | `flightwall` |
      | Localisation | capital city Washington, D.C.; time zone **America/Chicago**; keyboard `us` |
-     | User | lower-case username, e.g. `scott`, and a password (needed for `sudo`) |
+     | User | lower-case username, e.g. `bashless`, and a password (needed for `sudo`) |
      | Wi-Fi | **Secure network**; SSID and password exactly as written; Hidden SSID unchecked |
      | Remote access | **Enable SSH** → **Use public key authentication** → paste (⌘V) the key → **Add** |
      | Raspberry Pi Connect | off |
@@ -78,18 +78,18 @@ pbcopy < ~/.ssh/id_ed25519.pub
 
 ```bash
 ping -c 3 flightwall.local
-ssh scott@flightwall.local          # use the username you chose
+ssh bashless@flightwall.local          # use the username you chose
 ```
 
 The first time, type `yes` to trust the Pi's fingerprint. You should get a prompt like
-`scott@flightwall:~ $` with no password asked (only your key passphrase, if you set one).
+`bashless@flightwall:~ $` with no password asked (only your key passphrase, if you set one).
 
 Optional convenience — add this to `~/.ssh/config` on the Mac so `ssh flightwall` is enough:
 
 ```
 Host flightwall
     HostName flightwall.local
-    User scott
+    User bashless
 ```
 
 If `flightwall.local` doesn't resolve, see "If something goes wrong" below.
@@ -189,7 +189,7 @@ The HighPi Pro fan is not needed for Phase 2 — an idle Pi 4 without a case sta
 
 | Symptom | Fix |
 |---|---|
-| `flightwall.local` not found after 5 minutes | Check the Pi shows up in your router's device list. If it does, `ssh scott@<its IP>`. If not, Wi-Fi details were likely mistyped: re-flash (Imager remembers the settings). 5 GHz-only networks with DFS channels sometimes fail — try the 2.4 GHz network. |
+| `flightwall.local` not found after 5 minutes | Check the Pi shows up in your router's device list. If it does, `ssh bashless@<its IP>`. If not, Wi-Fi details were likely mistyped: re-flash (Imager remembers the settings). 5 GHz-only networks with DFS channels sometimes fail — try the 2.4 GHz network. |
 | `Permission denied (publickey)` | The Mac key wasn't loaded into Imager. Re-flash, making sure the SSH public key field contains the `ssh-ed25519 …` line. |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` after a re-flash | Expected. On the Mac: `ssh-keygen -R flightwall.local`, then connect again. |
 | `ssh -T git@github.com` says permission denied | Deploy key not added, or added to a different repo. Repeat Step 5. |
