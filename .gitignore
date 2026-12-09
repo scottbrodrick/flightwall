@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Local configuration and secrets — NEVER commit
+config/flightwall.toml
+config/secrets.env
+*.env
+!config/*.example.env
+
+# Runtime data
+data/
+*.sqlite3
+*.db
+logs/
+sim_output/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,58 @@
+# Testing
+
+Rule: a feature is complete only when it has been verified working, not when code exists.
+Physical tests are recorded only after Scott (or Claude via remote access) actually performs them.
+
+## Automated tests (pytest)
+
+Run: `pytest` from the repo root. Live APIs are never called in tests; recorded fixtures live in
+`tests/fixtures/`.
+
+| Area | Test file | Status |
+|---|---|---|
+| Distance, bearing, compass, units | `tests/test_geo.py` | **TESTED** — 23 passing (2026-12-09) |
+| Config validation | `tests/test_config.py` | Planned (Phase 4/5) |
+| Position response parsing (each provider, incl. malformed/missing fields) | `tests/test_providers_*.py` | Planned (Phase 5) |
+| Aircraft selection: radius, altitude, category, stale, ground, hysteresis, dwell | `tests/test_selection.py` | Planned (Phase 5) |
+| Climb/cruise/descent classification | `tests/test_status.py` | Planned (Phase 5) |
+| Metadata cache: hit, miss, TTL expiry, negative caching | `tests/test_cache.py` | Planned (Phase 5) |
+| Rate limit / timeout / back-off / provider fallback | `tests/test_resilience.py` | Planned (Phase 5) |
+| Rendering: golden-image comparison per layout; text fits; no fabricated fields | `tests/test_render.py` | Planned (Phase 4) |
+| Matrix re-tiling 192×64 → 64×192 | `tests/test_display.py` | Planned (Phase 3/4) |
+| Web API: settings round-trip, validation errors | `tests/test_web.py` | Planned (Phase 6) |
+
+## Manual hardware checklist
+
+Results are recorded with date, who performed it, and measurements.
+
+### Phase 3 — display
+- [ ] Inspect each panel: chips, connector labels, physical damage. Photograph back.
+- [ ] Bonnet E-line switch set; bonnet seated on standoffs.
+- [ ] Panel 1 alone on Port 1: demo runs, full 64×64, no ghosting or missing rows.
+- [ ] Repeat for each panel on each port (catches a bad panel or cable).
+- [ ] Two panels, then three panels in parallel: correct order left→right, orientation upright.
+- [ ] Color check: pure R, G, B, white, amber, light blue; gray ramp for gamma.
+- [ ] Refresh: library-reported refresh ≥ 200 Hz target; no visible flicker by eye and on phone camera.
+- [ ] Brightness range: readable at 10 %, comfortable at intended daytime level.
+- [ ] Current at 5 V: idle black, typical flight screen, full white at 100 % and at the brightness cap.
+- [ ] Voltage at far panel under full-white load ≥ 4.9 V.
+- [ ] Temperatures after 1 h full brightness: panels, PSU, Pi SoC (`vcgencmd measure_temp`), no throttling (`vcgencmd get_throttled` = 0x0).
+
+### Phase 7 — electrical and enclosure
+- [ ] Earth continuity cord ground ↔ PSU FG ↔ metal chassis < 0.1 Ω.
+- [ ] Every DC branch fused; fuse ratings ≤ wire ampacity.
+- [ ] No exposed conductors; mains and DC separated; strain relief on cord.
+- [ ] Enclosure closed, 4 h at typical content: internal air temp, Pi SoC < 70 °C, PSU within derating.
+- [ ] Acrylic: readability and color at day/night brightness, no glare hot spots.
+
+### Phase 8 — reliability
+- [ ] Cold boot to first aircraft displayed: time recorded (target < 90 s).
+- [ ] Pull power during operation ×10: boots cleanly every time, SD not corrupted.
+- [ ] Wi-Fi router off 10 min → display shows degraded state → recovers automatically.
+- [ ] Block API host (firewall) → fallback provider used → recovers.
+- [ ] Kill core process → systemd restarts it < 10 s.
+- [ ] 7-day continuous run: no crashes, memory stable, SD writes measured.
+
+## Acceptance criteria for v1.0
+All M requirements in REQUIREMENTS.md met, all automated tests pass, all manual checklists above
+complete, and 7-day soak test passed.

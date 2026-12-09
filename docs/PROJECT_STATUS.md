@@ -1,0 +1,72 @@
+# Project status
+
+Last updated: 2026-12-09 · Current phase: **1 — Hardware verification and planning**
+
+## Summary
+Foundation established: requirements captured, repository layout and architecture proposed, bonnet
+specs verified from Adafruit's guide, data providers evaluated, first module (`geo.py`) implemented
+with 23 passing tests. No hardware has been received or tested yet.
+
+## Completed
+- [x] Requirements reviewed and recorded (REQUIREMENTS.md)
+- [x] Adafruit Triple Bonnet #6358 verified against manufacturer guide (HARDWARE.md §3)
+- [x] WatangTech panel: pitch/resolution confirmed from listing; remaining specs flagged OPEN
+- [x] Data provider evaluation and recommendation (ARCHITECTURE.md §4)
+- [x] Proposed architecture, repo layout, decisions log
+- [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
+
+## Waiting on Scott
+- Confirm panel quantity and purchase prices / delivery dates for the inventory.
+- Approve creating a private GitHub repository for this foundation.
+- Approve the remaining Phase 3 purchases (HARDWARE.md §6).
+- Which computer will be the primary dev machine (Mac or PC)?
+
+## Roadmap with completion criteria
+
+| Phase | Goal | Done when (measurable) | Needs hardware? |
+|---|---|---|---|
+| 1 Planning | Verify parts, finalize preliminary architecture | All OPEN items in HARDWARE.md §7 #1–#4 answered; Phase 3 purchases approved; repo created | No |
+| 2 Pi setup | OS, Wi-Fi, SSH, dev access, libraries, git | Pi boots Pi OS Lite 64-bit; SSH by key from dev computer; `flightwall.local` resolves; rpi-rgb-led-matrix built; repo cloned and `pytest` passes on the Pi | Pi + SD card |
+| 3 LED testing | Prove panels + bonnet + power | Every item in TESTING.md Phase 3 checklist recorded with measurements; working matrix flags saved to config | Panels, PSU, distribution |
+| 4 Graphics + simulator | Native 192×64 layouts | Simulator renders all layouts from fixtures; golden-image tests pass; ≥ 25 common airline logos; Scott approves look on simulator, then on panels | No (panels for final check) |
+| 5 Live tracking | Real data → correct aircraft | Provider + metadata + selection + cache implemented with tests; 24 h live run logs show ≤ 1 unwanted switch per hour and zero crashes; API usage within limits | No (Pi for soak) |
+| 6 Web panel | Control & diagnostics | All F-15 settings change behavior live and persist across restart; works on iPhone Safari + desktop; diagnostics page shows temp/uptime/API stats | Pi |
+| 7 Electrical + enclosure | Single cord, mounted in enclosure | D-007 decided; TESTING.md Phase 7 checklist passed; enclosure closed 4 h within thermal limits | Enclosure, power parts |
+| 8 Deployment | Appliance behavior | TESTING.md Phase 8 checklist passed incl. 7-day soak; operating + maintenance guide written; wall mounted | Everything |
+
+Phases 4–6 software work can run in parallel with hardware phases 2–3.
+
+## Can be built and tested now, before hardware arrives
+1. Display simulator (PNG + browser view with LED dots, seams, 576×192 mm scale).
+2. Data models, config loading/validation.
+3. Position providers and parsers, using recorded fixtures (and live calls from the dev computer).
+4. Selection algorithm, hysteresis, status classification.
+5. Metadata service + SQLite cache.
+6. Renderer, fonts, layouts, airline logo library.
+7. Web control panel against the simulator.
+8. systemd units and install script (validated on the Pi later).
+
+Only matrix-driver tuning, power, thermal and enclosure work truly needs the hardware.
+
+## Recommended development environment
+- **Dev computer (Mac or PC):** Python 3.11+, VS Code with the Python and Remote-SSH extensions, git.
+  Develop and run the simulator locally — no Pi needed.
+- **Raspberry Pi:** Raspberry Pi OS Lite 64-bit flashed with Raspberry Pi Imager (pre-set hostname
+  `flightwall`, Wi-Fi, SSH key, user). Edit/run on the Pi via VS Code Remote-SSH for hardware work.
+- **Source control:** private GitHub repo; the Pi pulls from it (deploy key, read-only).
+- **Never** store API keys in the repo; `/etc/flightwall/secrets.env` on the Pi.
+
+## Next step
+Order the Phase 3 items (HARDWARE.md §6) and microSD card; meanwhile Phase 4 starts with the
+simulator and data models.
+
+## Risks
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Panel chipset needs special init | Blank/garbled panel | Library supports common chips; identify from photo on arrival |
+| Free API terms change (feeder/key requirement) | Loss of data | Two providers behind one interface; local receiver as fallback option |
+| Callsign route DB wrong | Wrong route shown | Sanity check vs. track; hide if inconsistent (D-010) |
+| Heat in closed enclosure 24/7 | Throttling, LED aging | Measure in Phase 3/7; vents + fan; brightness cap |
+| Mains wiring inside enclosure | Safety | Qualified person or DC-only option (D-007) |
+| Pi 4 2 GB memory | Unlikely constraint | Measure in Phase 5 soak |
+| Panel seam gaps visible through acrylic | Appearance | Tight mounting on rail; layout avoids text on seams |

@@ -1,0 +1,61 @@
+# FlightWall configuration — copy to config/flightwall.toml (git-ignored) and edit.
+# On the Pi the live file lives at /etc/flightwall/flightwall.toml.
+# Secrets (API keys) never go here: use /etc/flightwall/secrets.env (mode 600).
+
+[location]
+# Placeholder: central Naperville, IL. Replace with your home coordinates.
+latitude = 41.7508
+longitude = -88.1535
+timezone = "America/Chicago"
+
+[tracking]
+radius_miles = 5.0
+min_altitude_ft = 0
+max_altitude_ft = 45000
+include_ground = false
+# ADS-B emitter categories to include (A1..A7, B*, C*). Empty = all.
+categories = []
+include_military = true
+stale_after_seconds = 30        # positions older than this are ignored
+switch_hysteresis_miles = 0.5   # new aircraft must be this much closer to take over
+min_dwell_seconds = 20          # keep showing an aircraft at least this long
+
+[providers]
+position = "airplanes_live"     # airplanes_live | adsb_lol | opensky
+position_fallback = "adsb_lol"
+metadata = "adsbdb"
+poll_interval_seconds = 8
+request_timeout_seconds = 5
+
+[display]
+brightness = 60                 # percent, 0-100
+night_dimming = true
+night_brightness = 15
+night_start = "22:00"
+night_end = "06:30"
+layout = "standard"
+theme = "airport_board"
+idle_mode = "clock"             # clock | clock_weather | last_aircraft | expand_radius | blank | message
+idle_message = ""
+
+[matrix]
+# Validated in Phase 3; values below are starting points, not confirmed.
+rows = 64
+cols = 64
+chain_length = 1
+parallel = 3
+hardware_mapping = "regular"
+gpio_slowdown = 4
+pwm_bits = 11
+panel_type = ""                 # e.g. "FM6126A" if the panels need it
+row_address_type = 0
+multiplexing = 0
+limit_refresh_hz = 0
+
+[web]
+host = "0.0.0.0"                # LAN only — never port-forward this
+port = 8080
+
+[storage]
+data_dir = "/var/lib/flightwall"
+history_enabled = true
