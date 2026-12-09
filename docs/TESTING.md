@@ -14,12 +14,16 @@ Run: `pytest` from the repo root. Live APIs are never called in tests; recorded 
 | Config validation | `tests/test_config.py` | Planned (Phase 4/5) |
 | Position response parsing (each provider, incl. malformed/missing fields) | `tests/test_providers_*.py` | Planned (Phase 5) |
 | Aircraft selection: radius, altitude, category, stale, ground, hysteresis, dwell | `tests/test_selection.py` | Planned (Phase 5) |
-| Climb/cruise/descent classification | `tests/test_status.py` | Planned (Phase 5) |
 | Metadata cache: hit, miss, TTL expiry, negative caching | `tests/test_cache.py` | Planned (Phase 5) |
 | Rate limit / timeout / back-off / provider fallback | `tests/test_resilience.py` | Planned (Phase 5) |
-| Rendering: golden-image comparison per layout; text fits; no fabricated fields | `tests/test_render.py` | Planned (Phase 4) |
-| Matrix re-tiling 128×64 → 64×128 | `tests/test_display.py` | Planned (Phase 3/4) |
+| Rendering: golden-image comparison per layout; text fits; no fabricated fields | `tests/test_render.py` | **TESTED** — golden images for 8 sample flights + idle clock (2026-12-09) |
+| Matrix re-tiling 128×64 → 64×128; simulator geometry, color pipeline | `tests/test_display.py` | **TESTED** (2026-12-09); re-tiling still to be confirmed on real panels |
+| Climb/cruise/descent classification | `tests/test_status.py` | **TESTED** (2026-12-09) |
 | Web API: settings round-trip, validation errors | `tests/test_web.py` | Planned (Phase 6) |
+
+Golden images (`tests/fixtures/golden/*.png`) are the exact 128×64 frames. After an intended
+layout change, regenerate them with `FLIGHTWALL_UPDATE_GOLDEN=1 pytest tests/test_render.py` and
+review the changed PNGs in the pull request.
 
 ## Manual hardware checklist
 

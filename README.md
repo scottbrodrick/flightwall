@@ -19,16 +19,18 @@ flightwall/
 │   ├── flightwall.example.toml   Copy to flightwall.toml (git-ignored)
 │   └── secrets.example.env       API keys template (real file never committed)
 ├── docs/                      Living project documents (status, requirements, hardware, ...)
-├── src/flightwall/            (only geo.py exists so far; the rest is the planned layout)
+├── src/flightwall/
 │   ├── geo.py                 Distance / bearing / compass  [implemented + tested]
-│   ├── models.py              Aircraft, FlightInfo, DisplayFrame data classes
+│   ├── models.py              Aircraft, AircraftInfo, Airline, Route, DisplayState  [implemented]
+│   ├── status.py              Climb / cruise / descent classification  [implemented + tested]
+│   ├── sim/                   Display simulator CLI + sample flights  [implemented + tested]
 │   ├── config.py              Load + validate TOML config
 │   ├── providers/positions/   Live position feeds (airplanes.live, adsb.lol, OpenSky)
 │   ├── providers/metadata/    Route / aircraft / airline lookups (ADSBDB, ...)
 │   ├── selection.py           Closest-eligible-aircraft logic with hysteresis
 │   ├── cache.py               TTL cache for static metadata (memory + SQLite)
-│   ├── render/                Pillow renderer: layouts, themes, bitmap fonts, icons
-│   ├── display/               Output sinks: LED matrix, simulator (PNG/HTML), null
+│   ├── render/                Pillow renderer: layouts, themes, bitmap fonts, icons  [first layout]
+│   ├── display/               Output sinks: LED matrix, simulator (PNG/HTML), null  [implemented]
 │   ├── logos/                 Airline logo lookup by ICAO code
 │   ├── storage/               SQLite flight history, API usage stats
 │   ├── system/                Health checks, watchdog, temperature, uptime
@@ -48,6 +50,23 @@ pip install -e ".[dev]"
 pytest
 cp config/flightwall.example.toml config/flightwall.toml   # then edit your coordinates
 ```
+
+### Display simulator
+
+Preview the LED graphics on your Mac before anything touches the panels. The simulator uses the
+exact same rendering code as the Pi, so what you see is what the panels get.
+
+```bash
+python -m flightwall.sim render --open          # every sample flight -> sim-out/index.html
+python -m flightwall.sim watch --open           # re-renders each time you save a file
+python -m flightwall.sim render --sample united_climb --brightness 40 --acrylic 0.5
+python -m flightwall.sim list                   # sample flight ids
+```
+
+The viewer shows each frame as real LEDs at 3 mm pitch with panel boundaries, a millimetre ruler
+and the physical size (384 × 192 mm). **True size** mode draws it at real-world size after a
+one-time calibration against a credit card. Tick **raw frames** to see the 128×64 image itself.
+Sample flights live in `src/flightwall/sim/sample_flights.json` (invented data, clearly marked).
 
 Raspberry Pi setup instructions arrive in Phase 2 (see docs/PROJECT_STATUS.md).
 

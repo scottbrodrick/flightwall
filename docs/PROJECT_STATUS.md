@@ -14,6 +14,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 - [x] Data provider evaluation and recommendation (ARCHITECTURE.md §4)
 - [x] Proposed architecture, repo layout, decisions log
 - [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
+- [x] Phase 4 started: display simulator, shared renderer, first standard layout, idle clock — TESTED in the cloud dev environment (73 tests pass, 2026-12-09); not yet run on Scott's Mac or the panels
 
 ## Waiting on Scott
 - Decide on the third panel (2 on hand, design needs 3).

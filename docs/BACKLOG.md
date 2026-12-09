@@ -7,9 +7,12 @@
 - [ ] Phase 2 setup guide: Imager settings, first boot, SSH key, matrix library build
 
 ## Next (software, no hardware needed)
-- [ ] `models.py`, `config.py` + tests
-- [ ] Simulator display (PNG/HTML, LED dot rendering, panel seams, physical scale)
-- [ ] Bitmap font selection (licenses checked) and first standard layout
+- [x] `models.py` (2026-12-09); `config.py` + tests still to do
+- [x] Simulator display (PNG/HTML, LED dot rendering, panel seams, physical scale) (2026-12-09)
+- [x] Bitmap font selection (public-domain X11 fonts + MIT tom-thumb) and first standard layout (2026-12-09)
+- [ ] Scott reviews the first layout in the simulator; iterate on spacing, colors, what goes where
+- [ ] Rotating detail line (city names that don't fit, heading, owner) and private/GA layout variant
+- [ ] Decide how to source airline logos (they are trademarks; fine on a personal display, keep out of a public repo). Until then the display shows generic code badges
 - [ ] Record provider fixtures (airplanes.live, adsb.lol, ADSBDB) near Naperville
 - [ ] Position providers + parsers + resilience
 - [ ] Selection algorithm + hysteresis + status classification

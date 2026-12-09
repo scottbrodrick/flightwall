@@ -4,6 +4,19 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — 2026-12-09 (display simulator, Phase 4 start)
+- `flightwall.render`: native 128×64 renderer (Pillow) with BDF bitmap fonts, pixel-art icons,
+  `airport_board` and `night` themes, first standard flight layout and idle clock. Panel count
+  drives the canvas width (D-019).
+- `flightwall.display`: `MatrixDisplay` (rpi-rgb-led-matrix, re-tiles side-by-side frames for
+  `--led-parallel`), `SimulatorDisplay`, `NullDisplay`.
+- Display simulator (`python -m flightwall.sim`): LED-accurate PNGs with panel boundaries, ruler and
+  physical size; models brightness, CIE1931 correction, PWM depth and smoked acrylic; HTML viewer
+  with true-size calibration and auto-reload in `watch` mode.
+- `models.py` (data classes, `None` = unknown), `status.py` (climb/cruise/descent), sample flights,
+  generic airline badges (no trademarked logos committed).
+- Tests: rendering golden images, data-honesty rules, simulator geometry, re-tiling, status (73 total).
+
 ### Changed — 2026-12-09
 - **Display changed to two panels, 128×64** (D-019, Scott's decision): requirements, layout draft, topology (`--led-parallel=2`, port 3 spare), power budget (11 A worst case), PSU recommendation (Mean Well LRS-75-5), wiring diagram.
 - HARDWARE.md: panel quantity (2), column driver FM6124EJ, row driver HX6016SPG, input buffer 74HC245.
