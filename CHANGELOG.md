@@ -4,6 +4,14 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Changed — 2026-12-10
+- **Back to three panels, 192×64** (D-021, Scott: he ordered 3 panels; supersedes D-019). Renderer,
+  simulator and CLI default to 3 panels; golden images re-rendered at 192×64; stats line and status
+  use the larger 5×7 font when the width allows. Docs updated: topology `--led-parallel=3`, wiring
+  (third fused branch, port 2 = center panel), power budget (15 A worst case; LRS-75-5 is 14 A, see
+  HARDWARE.md §5), enclosure opening ≥ 590 × 210 mm.
+- Added `tools/mockups/` — layout options B–D and a script that renders A–D side by side as LEDs.
+
 ### Added — 2026-12-09 (display simulator, Phase 4 start)
 - `flightwall.render`: native 128×64 renderer (Pillow) with BDF bitmap fonts, pixel-art icons,
   `airport_board` and `night` themes, first standard flight layout and idle clock. Panel count

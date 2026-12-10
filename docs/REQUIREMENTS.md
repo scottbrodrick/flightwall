@@ -14,7 +14,7 @@ Priority: M = must for v1.0, S = should for v1.0, L = later (architecture must a
 | F-05 | Hysteresis/dwell so similarly distant aircraft don't flip-flop | M |
 | F-06 | Display, where available: airline logo, airline name, flight number, manufacturer + model, origin/destination IATA + city, airplane icon, altitude (ft), ground speed (kt), heading + compass, distance (mi), climb/cruise/descent status | M |
 | F-07 | Colors: amber/gold airport codes, light blue stats, white primary info, green tracking status, black background | M |
-| F-08 | Graphics designed natively for 128×64 (two panels, D-019); panel count stays configurable so a third panel (192×64) can be added later | M |
+| F-08 | Graphics designed natively for 192×64 (three panels, D-021); panel count stays configurable | M |
 | F-09 | Never fabricate data; unavailable fields are visibly or silently absent, never guessed | M |
 | F-10 | Handle missing flight number, route, logo, type gracefully (alternate layouts) | M |
 | F-11 | Position refresh every 5–10 s within provider limits | M |

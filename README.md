@@ -1,6 +1,6 @@
 # FlightWall
 
-A wall-mounted, 128×64-pixel full-color LED display that shows the aircraft closest to home in
+A wall-mounted, 192×64-pixel full-color LED display that shows the aircraft closest to home in
 Naperville, IL: airline logo, flight number, route, aircraft type, altitude, speed, heading,
 distance and climb/cruise/descent status. It runs on a Raspberry Pi 4 driving two 64×64 HUB75
 panels through an Adafruit Triple LED Matrix Bonnet, using free internet ADS-B data.
@@ -61,11 +61,12 @@ python -m flightwall.sim render --open          # every sample flight -> sim-out
 python -m flightwall.sim watch --open           # re-renders each time you save a file
 python -m flightwall.sim render --sample united_climb --brightness 40 --acrylic 0.5
 python -m flightwall.sim list                   # sample flight ids
+python tools/mockups/make_mockups.py            # layout options A-D side by side (sim-out/mockups)
 ```
 
 The viewer shows each frame as real LEDs at 3 mm pitch with panel boundaries, a millimetre ruler
-and the physical size (384 × 192 mm). **True size** mode draws it at real-world size after a
-one-time calibration against a credit card. Tick **raw frames** to see the 128×64 image itself.
+and the physical size (576 × 192 mm). **True size** mode draws it at real-world size after a
+one-time calibration against a credit card. Tick **raw frames** to see the 192×64 image itself.
 Sample flights live in `src/flightwall/sim/sample_flights.json` (invented data, clearly marked).
 
 Raspberry Pi setup: follow [docs/PI_SETUP.md](docs/PI_SETUP.md) (scripts in `tools/pi/`).

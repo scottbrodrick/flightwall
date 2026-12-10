@@ -13,7 +13,7 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
  └─────────────────────────┘        │       (+fallback)      (geo.py)   (cache.py/SQLite)│      │
                                     │                                                   ▼      │
                                     │  LogoStore ───────────────────────────────► Renderer     │
-                                    │                                        (Pillow 128×64)   │
+                                    │                                        (Pillow 192×64)   │
                                     │                                               │          │
                                     │            ┌────────────────┬─────────────────┤          │
                                     │            ▼                ▼                 ▼          │
@@ -21,7 +21,7 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
                                     │  (rpi-rgb-led-matrix)  (/run/…/frame.png) (SQLite)       │
                                     └────────────┬─────────────────┬──────────────────────────┘
                                                  │ GPIO            │ state.json + frame.png
-                                      Triple Bonnet → 2 panels     ▼
+                                      Triple Bonnet → 3 panels     ▼
                                                     ┌─────────────────────────────────────┐
               Mac / PC / iPhone / iPad (LAN) ─────► │ flightwall-web (FastAPI, unprivileged)│
                                                     │ settings, live preview, diagnostics  │
@@ -41,9 +41,9 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
 | `cache` | TTL cache: in-memory LRU in front of SQLite table; negative caching | sqlite3 |
 | `selection` | Filter (radius, altitude, category, staleness, ground), rank by distance, hysteresis + minimum dwell to prevent flip-flopping | geo, models |
 | `status` (in selection) | Climbing / cruising / descending from `baro_rate` with deadband (±300 fpm), fallback to altitude trend | models |
-| `render` | Layouts (standard, private/GA, military, idle clock, message), themes (color palettes), BDF fonts, icons; pure function `DisplayState -> PIL.Image(128×64)` | Pillow |
+| `render` | Layouts (standard, private/GA, military, idle clock, message), themes (color palettes), BDF fonts, icons; pure function `DisplayState -> PIL.Image(192×64)` | Pillow |
 | `logos` | Map airline ICAO → 64×64 / 32×32 pixel-art PNG; fallback text badge when no logo | Pillow |
-| `display` | `Display.show(image)`: `MatrixDisplay` (re-tiles 128×64 → 64×128 for parallel ports, brightness), `SimulatorDisplay` (PNG/HTML with LED dot rendering, panel seams, physical scale), `NullDisplay` (tests) | rgbmatrix (Pi only) |
+| `display` | `Display.show(image)`: `MatrixDisplay` (re-tiles 192×64 → 64×192 for parallel ports, brightness), `SimulatorDisplay` (PNG/HTML with LED dot rendering, panel seams, physical scale), `NullDisplay` (tests) | rgbmatrix (Pi only) |
 | `storage` | Flight history (one row per aircraft shown), API usage counters; WAL, batched commits | sqlite3 |
 | `system` | Health (last successful fetch, frame age, CPU temp, throttling flags via `vcgencmd`), systemd watchdog pings, uptime | stdlib |
 | `web` | FastAPI app: settings forms, live preview (polls frame.png), history, diagnostics, restart (via polkit-limited `systemctl restart`) | fastapi, uvicorn |
@@ -93,9 +93,9 @@ show "PRIVATE" only when the data says so, otherwise "—".
 
 ## 5. Display layout (first draft, refined in Phase 4)
 
-128×64 px (D-019), one panel seam at x = 64 (avoid splitting small glyphs across it if the physical
-gap shows — verify in Phase 3). Half the width of the original plan, so the layout uses a compact
-fixed page plus an optional rotating detail line instead of showing every field at once.
+**Superseded:** the display is 192×64 again (D-021), with panel seams at x = 64 and x = 128. Layout
+options A–D for 192×64 are rendered by `tools/mockups/make_mockups.py` and are under review with
+Scott; this section will be rewritten once he picks one. The 128×64 draft below is kept for history.
 
 ```
 x: 0                   31|32                                   63|64                               127
@@ -131,6 +131,6 @@ Palette is tuned on the real panels behind the acrylic.
 
 ## 7. Matrix configuration starting point (to validate in Phase 3)
 
-`--led-rows=64 --led-cols=64 --led-chain=1 --led-parallel=2 --led-gpio-mapping=regular
+`--led-rows=64 --led-cols=64 --led-chain=1 --led-parallel=3 --led-gpio-mapping=regular
 --led-slowdown-gpio=4 --led-pwm-bits=11` plus `--led-panel-type` / `--led-row-addr-type` only if the
 panel chips require them. Bonnet's E-line switch per Adafruit guide.

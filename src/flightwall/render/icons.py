@@ -65,3 +65,6 @@ PLANE_BIG = (
     "........###......",
     "........##.......",
 )
+
+# 7×11 airliner pointing down (origin above, destination below), derived from PLANE_RIGHT.
+PLANE_DOWN = tuple("".join(PLANE_RIGHT[r][c] for r in range(len(PLANE_RIGHT))) for c in range(len(PLANE_RIGHT[0])))

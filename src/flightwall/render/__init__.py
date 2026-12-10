@@ -13,14 +13,14 @@ PANEL_SIZE = 64
 
 
 def canvas_size(panels: int, panel_size: int = PANEL_SIZE) -> tuple[int, int]:
-    """Panels sit side by side in one row: 2 panels -> 128×64 (D-019)."""
+    """Panels sit side by side in one row: 3 panels -> 192×64 (D-021)."""
     return panels * panel_size, panel_size
 
 
 def render_frame(
     state: DisplayState | None,
     *,
-    panels: int = 2,
+    panels: int = 3,
     theme: str = "airport_board",
     now: datetime | None = None,
     radius_mi: float = 5.0,
@@ -33,4 +33,4 @@ def render_frame(
     return render_standard(state, t, w, h)
 
 
-__all__ = ["render_frame", "canvas_size", "Image"]
+__all__ = ["render_frame", "canvas_size", "render_standard", "render_idle", "get_theme", "Image"]

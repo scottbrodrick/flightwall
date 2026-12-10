@@ -31,12 +31,12 @@ def test_canvas_size_follows_panel_count(panels):
 @pytest.mark.parametrize("sid,state", list(_frames()))
 def test_frame_is_native_rgb(sid, state):
     img = render_frame(state, now=IDLE_TIME)
-    assert img.size == (128, 64) and img.mode == "RGB"
+    assert img.size == (192, 64) and img.mode == "RGB"
 
 
-def test_three_panel_layout_renders():
-    img = render_frame(SAMPLES["united_climb"], panels=3)
-    assert img.size == (192, 64)
+def test_two_panel_layout_still_renders():
+    img = render_frame(SAMPLES["united_climb"], panels=2)
+    assert img.size == (128, 64)
 
 
 @pytest.mark.parametrize("sid,state", list(_frames()))
@@ -103,8 +103,18 @@ def test_long_text_never_overflows_canvas():
     s = DisplayState(aircraft=a, airline=Airline(name="An Extremely Long Airline Name International"),
                      info=AircraftInfo(manufacturer="Bombardier", model="CRJ-900LR NextGen Extended"))
     img = render_frame(s)
-    assert img.size == (128, 64)  # drawing is clipped; fit() truncates with a dot
+    assert img.size == (192, 64)  # drawing is clipped; fit() truncates with a dot
 
 
 def test_fonts_have_degree_sign():
     assert load_font("4x6").glyph("\xb0") is not load_font("4x6").fallback
+
+
+def test_layout_options_render_for_mockups():
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "mockups"))
+    from layout_options import layout_board, layout_route_first, layout_three_panels
+
+    for fn in (layout_route_first, layout_three_panels, layout_board):
+        for state in SAMPLES.values():
+            assert fn(state).size == (192, 64)

@@ -7,7 +7,7 @@
 
 Outputs (in --out, default ./sim-out):
     <id>.png        simulated panels: LEDs, panel seams, ruler, physical size
-    <id>.raw.png    the exact 128×64 frame sent to the matrix (1 file px = 1 LED)
+    <id>.raw.png    the exact 192×64 frame sent to the matrix (1 file px = 1 LED)
     index.html      viewer: every sample, true-size mode with screen calibration, auto-reload
 """
 from __future__ import annotations
@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> None:
         s = sub.add_parser(name)
         s.add_argument("--sample", default="all", help="sample id, or 'all' (default)")
         s.add_argument("--out", default="sim-out", help="output folder (default: sim-out)")
-        s.add_argument("--panels", type=int, default=2)
+        s.add_argument("--panels", type=int, default=3)
         s.add_argument("--pitch", type=float, default=3.0, help="LED pitch in mm (P3 = 3.0)")
         s.add_argument("--brightness", type=int, default=100, help="percent, as --led-brightness")
         s.add_argument("--pwm-bits", type=int, default=11)

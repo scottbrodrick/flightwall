@@ -86,7 +86,7 @@ _PHASE_STYLE = {
 }
 
 
-def render_standard(state: DisplayState, theme: Theme, width: int = 128, height: int = 64) -> Image.Image:
+def render_standard(state: DisplayState, theme: Theme, width: int = 192, height: int = 64) -> Image.Image:
     img = Image.new("RGB", (width, height), theme.background)
     small, mid = load_font("4x6"), load_font("5x7")
 
@@ -108,12 +108,13 @@ def render_standard(state: DisplayState, theme: Theme, width: int = 128, height:
     style = _PHASE_STYLE.get(state.phase)
     if style:
         icon, word = style
-        status_w = small.text_width(word)
+        sfont = mid if width >= 192 else small
+        status_w = sfont.text_width(word)
         sx = width - status_w
-        small.draw(img, (sx, 1), word, theme.status)
+        sfont.draw(img, (sx, 1), word, theme.status)
         if icon:
             iw, _ = icons.size(icon)
-            icons.draw_icon(img, (sx - iw - 2, 1), icon, theme.status)
+            icons.draw_icon(img, (sx - iw - 2, 2 if sfont is mid else 1), icon, theme.status)
             status_w += iw + 2
         status_w += 3
 
@@ -203,10 +204,14 @@ def _draw_route(img: Image.Image, state: DisplayState, theme: Theme, top: int) -
 
 
 def _draw_stats(img: Image.Image, state: DisplayState, theme: Theme, y: int) -> None:
-    font = load_font("4x6")
     fields = stats_fields(state)
     texts = [t if t is not None else UNKNOWN for t in fields]
     colors = [theme.stats if t is not None else theme.unknown for t in fields]
+    # 5x7 when the canvas is wide enough (three panels), otherwise the compact 4x6.
+    font = load_font("5x7")
+    if sum(font.text_width(t) for t in texts) + 3 * 12 > img.width:
+        font = load_font("4x6")
+    y -= font.height - 6          # keep the bottom row on the last line of LEDs
     widths = [font.text_width(t) for t in texts]
     gap = (img.width - sum(widths)) / (len(texts) - 1)
     # thin rule above the stats
@@ -220,7 +225,7 @@ def _draw_stats(img: Image.Image, state: DisplayState, theme: Theme, y: int) -> 
         x += w + gap
 
 
-def render_idle(now: datetime, theme: Theme, radius_mi: float, width: int = 128, height: int = 64,
+def render_idle(now: datetime, theme: Theme, radius_mi: float, width: int = 192, height: int = 64,
                 message: str | None = None) -> Image.Image:
     """Clock shown when no aircraft is within range."""
     img = Image.new("RGB", (width, height), theme.background)

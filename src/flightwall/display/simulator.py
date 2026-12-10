@@ -25,7 +25,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 @dataclass(frozen=True)
 class SimConfig:
-    panels: int = 2
+    panels: int = 3
     panel_px: int = 64
     pitch_mm: float = 3.0
     led_diameter_mm: float = 1.6        # visible lit area of an SMD2121 emitter at P3 (approx.)

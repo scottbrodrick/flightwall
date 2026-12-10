@@ -14,7 +14,6 @@ from functools import lru_cache
 
 from PIL import Image
 
-from ..render.bdf import assets_dir, load_font
 
 # Brand-ish badge colors for carriers common around Chicago (colors only, no artwork).
 _BADGE_COLORS: dict[str, tuple[int, int, int]] = {
@@ -47,6 +46,8 @@ def _badge_color(code: str) -> tuple[int, int, int]:
 @lru_cache(maxsize=128)
 def get_logo(icao: str | None, size: int, label: str | None = None) -> Image.Image | None:
     """Return an RGB ``size``×``size`` logo, a generic badge, or None if there is nothing to show."""
+    from ..render.bdf import assets_dir  # local import: render imports logos
+
     if icao:
         path = assets_dir() / "logos" / f"{icao.upper()}.png"
         if path.exists():
@@ -71,6 +72,8 @@ def _badge(text: str, size: int, bg: tuple[int, int, int]) -> Image.Image:
             dy = max(r - y, y - (size - 1 - r), 0)
             if dx * dx + dy * dy <= r * r:
                 px[x, y] = bg
+    from ..render.bdf import load_font
+
     font = load_font("7x13B" if size >= 28 else "5x7")
     if font.text_width(text) > size - 2:
         font = load_font("5x7")

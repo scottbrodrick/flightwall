@@ -1,7 +1,7 @@
 [project]
 name = "flightwall"
 version = "0.0.1"
-description = "Wall-mounted 128x64 LED display of the nearest aircraft"
+description = "Wall-mounted 192x64 LED display of the nearest aircraft"
 requires-python = ">=3.11"
 dependencies = [
   "pillow>=10",

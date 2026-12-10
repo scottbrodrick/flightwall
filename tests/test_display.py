@@ -47,13 +47,13 @@ def test_brightness_and_acrylic_dim_output():
 
 def test_simulator_geometry_matches_physical_size():
     cfg = SimConfig(px_per_mm=4.0)
-    face = render_panels(_two_color_frame(), cfg)
-    assert face.size == (128 * 12, 64 * 12)       # 3 mm pitch * 4 px/mm = 12 px per LED
-    assert cfg.width_mm == 384 and cfg.height_mm == 192
+    face = render_panels(_two_color_frame(3), cfg)
+    assert face.size == (192 * 12, 64 * 12)       # 3 mm pitch * 4 px/mm = 12 px per LED
+    assert cfg.width_mm == 576 and cfg.height_mm == 192
 
 
 def test_simulator_led_centre_has_frame_color():
-    frame = Image.new("RGB", (128, 64))
+    frame = Image.new("RGB", (192, 64))
     frame.putpixel((70, 10), (255, 0, 0))
     cfg = SimConfig(glow=False, show_boundaries=False)
     face = render_panels(frame, cfg)
@@ -63,18 +63,18 @@ def test_simulator_led_centre_has_frame_color():
 
 
 def test_seam_gap_widens_image():
-    face = render_panels(_two_color_frame(), SimConfig(seam_gap_mm=2.0, px_per_mm=4.0))
-    assert face.width == 128 * 12 + 8
+    face = render_panels(_two_color_frame(3), SimConfig(seam_gap_mm=2.0, px_per_mm=4.0))
+    assert face.width == 192 * 12 + 2 * 8
 
 
 def test_simulation_renders_every_sample():
     for state in load_samples().values():
         img = render_simulation(render_frame(state))
-        assert img.width > 128 * 12
+        assert img.width > 192 * 12
 
 
 def test_panel_light_is_per_led():
-    assert panel_light(_two_color_frame(), SimConfig()).size == (128, 64)
+    assert panel_light(_two_color_frame(3), SimConfig()).size == (192, 64)
 
 
 def test_null_display_keeps_last_frame():
