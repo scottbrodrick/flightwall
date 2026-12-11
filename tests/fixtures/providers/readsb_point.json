@@ -1,0 +1,22 @@
+{
+  "ac": [
+    {"hex": "a1b2c3", "type": "adsb_icao", "flight": "UAL1544 ", "r": "N37502", "t": "B38M",
+     "desc": "BOEING 737 MAX 8", "ownOp": "UNITED AIRLINES INC", "alt_baro": 9025, "alt_geom": 9400,
+     "gs": 287.4, "track": 271.3, "baro_rate": 1856, "category": "A3", "lat": 41.7651, "lon": -88.1702,
+     "seen_pos": 0.8, "seen": 0.3, "dbFlags": 0},
+    {"hex": "abcdef", "flight": "N172SP  ", "r": "N172SP", "t": "C172", "desc": "CESSNA 172 Skyhawk",
+     "alt_baro": 2500, "gs": 98, "track": 90, "baro_rate": 0, "category": "A1",
+     "lat": 41.7520, "lon": -88.1500, "seen_pos": 1.2},
+    {"hex": "ae1234", "flight": "RCH342  ", "t": "C17", "alt_baro": 24000, "gs": 410, "track": 45,
+     "geom_rate": -64, "category": "A5", "lat": 41.80, "lon": -88.10, "seen_pos": 2.0, "dbFlags": 1},
+    {"hex": "a9f001", "flight": "SKW5432 ", "r": "N612QX", "t": "E75L", "alt_baro": "ground",
+     "gs": 12, "category": "A3", "lat": 41.7600, "lon": -88.1600, "seen_pos": 0.5},
+    {"hex": "a44444", "flight": "EJA412  ", "t": "C68A", "alt_baro": 15000, "gs": 330, "track": 180,
+     "baro_rate": -1500, "category": "A2", "lat": 41.74, "lon": -88.16, "seen_pos": 1.0},
+    {"hex": "a55555", "flight": "SWA2210 ", "t": "B737", "alt_baro": 6000, "gs": 250, "track": 90,
+     "baro_rate": -900, "category": "A3", "lat": 41.70, "lon": -88.25, "seen_pos": 45.0},
+    {"hex": "~2a0001", "type": "tisb_trackfile", "alt_baro": 3000, "lat": 41.76, "lon": -88.14, "seen_pos": 3},
+    {"hex": "a66666", "flight": "AAL100  ", "alt_baro": 35000}
+  ],
+  "msg": "No error", "now": 1765489200000, "total": 8, "ctime": 1765489200000, "ptime": 12
+}

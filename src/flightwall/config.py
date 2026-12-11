@@ -40,9 +40,71 @@ class MatrixConfig:
 
 
 @dataclass(frozen=True)
+class LocationConfig:
+    # Placeholder (central Naperville). The real home location lives only in the local,
+    # git-ignored config/flightwall.toml or /etc/flightwall/flightwall.toml.
+    latitude: float = 41.7508
+    longitude: float = -88.1535
+    timezone: str = "America/Chicago"
+
+    def __post_init__(self) -> None:
+        if not (-90 <= self.latitude <= 90 and -180 <= self.longitude <= 180):
+            raise ValueError(f"location: invalid coordinates {self.latitude}, {self.longitude}")
+
+
+@dataclass(frozen=True)
+class TrackingConfig:
+    radius_miles: float = 5.0
+    min_altitude_ft: int = 0
+    max_altitude_ft: int = 45000
+    include_ground: bool = False
+    categories: tuple[str, ...] = ()          # empty = all ADS-B emitter categories
+    include_military: bool = True
+    # D-025: only airline flights (ICAO airline prefix + flight number, e.g. UAL1544, FDX12).
+    # Hides private/GA (N-number callsigns), military and helicopters.
+    commercial_only: bool = True
+    # Airline-style callsigns that are really private/charter business jets (fractional owners).
+    exclude_operators: tuple[str, ...] = ("EJA", "LXJ", "VJT", "EJM", "XOJ")
+    stale_after_seconds: float = 30
+    switch_hysteresis_miles: float = 0.5
+    min_dwell_seconds: float = 20
+
+
+@dataclass(frozen=True)
+class ProvidersConfig:
+    position: str = "airplanes_live"
+    position_fallback: str = "adsb_lol"
+    metadata: str = "adsbdb"
+    poll_interval_seconds: float = 8
+    request_timeout_seconds: float = 5
+
+
+@dataclass(frozen=True)
+class DisplayConfig:
+    brightness: int = 60
+    night_dimming: bool = True
+    night_brightness: int = 15
+    night_start: str = "22:00"
+    night_end: str = "06:30"
+    layout: str = "standard"
+    theme: str = "airport_board"
+    idle_mode: str = "clock"
+    idle_message: str = ""
+
+
+@dataclass(frozen=True)
 class Config:
     matrix: MatrixConfig = field(default_factory=MatrixConfig)
+    location: LocationConfig = field(default_factory=LocationConfig)
+    tracking: TrackingConfig = field(default_factory=TrackingConfig)
+    providers: ProvidersConfig = field(default_factory=ProvidersConfig)
+    display: DisplayConfig = field(default_factory=DisplayConfig)
     path: Path | None = None
+
+    @property
+    def is_placeholder_location(self) -> bool:
+        d = LocationConfig()
+        return (self.location.latitude, self.location.longitude) == (d.latitude, d.longitude)
 
 
 def find_config() -> Path | None:
@@ -59,6 +121,10 @@ def _section(cls, data: dict):
     kw = {k: v for k, v in data.items() if k in known}
     if "port_panels" in kw:
         kw["port_panels"] = tuple(int(x) for x in kw["port_panels"])
+    if "categories" in kw:
+        kw["categories"] = tuple(str(x).upper() for x in kw["categories"])
+    if "exclude_operators" in kw:
+        kw["exclude_operators"] = tuple(str(x).upper() for x in kw["exclude_operators"])
     return cls(**kw)
 
 
@@ -71,4 +137,11 @@ def load_config(path: Path | None = None) -> Config:
     matrix = dict(data.get("matrix", {}))
     if "brightness" in display and "brightness" not in matrix:
         matrix["brightness"] = display["brightness"]
-    return Config(matrix=_section(MatrixConfig, matrix), path=Path(path))
+    return Config(
+        matrix=_section(MatrixConfig, matrix),
+        location=_section(LocationConfig, data.get("location", {})),
+        tracking=_section(TrackingConfig, data.get("tracking", {})),
+        providers=_section(ProvidersConfig, data.get("providers", {})),
+        display=_section(DisplayConfig, display),
+        path=Path(path),
+    )

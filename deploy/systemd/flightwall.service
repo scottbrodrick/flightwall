@@ -1,0 +1,25 @@
+# FlightWall live display. Installed by tools/pi/install-service.sh, which fills in
+# @REPO@ (the repo folder, e.g. /home/bashless/flightwall).
+#   sudo systemctl status flightwall      # is it running?
+#   journalctl -u flightwall -f           # live log (Ctrl+C to stop watching)
+[Unit]
+Description=FlightWall LED aircraft display
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+# Runs as root: the LED library needs direct GPIO access (D-025).
+User=root
+WorkingDirectory=@REPO@
+Environment=FLIGHTWALL_CONFIG=@REPO@/config/flightwall.toml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@REPO@/.venv/bin/python -m flightwall run
+Restart=always
+RestartSec=5
+# Give the display time to clear on stop.
+TimeoutStopSec=10
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

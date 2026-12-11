@@ -4,6 +4,17 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — 2026-12-11 (live flight data)
+- `python -m flightwall run`: live display loop (airplanes.live, adsb.lol fallback after 3 failures,
+  exponential back-off, degraded "no data" idle screen, night dimming); `list` prints nearby
+  aircraft without the panels; `set-home` saves the home location to the git-ignored local config.
+- Commercial flights only by default (D-025); filters for radius, altitude, ground, stale, category.
+- Closest-aircraft selection with 20 s minimum dwell and 0.5 mi hysteresis; D-010 route sanity check.
+- ADSBDB aircraft/airline/route lookups with an in-memory cache; airline names from the logo index
+  when ADSBDB has none.
+- systemd unit `deploy/systemd/flightwall.service` and `tools/pi/install-service.sh` (D-026).
+- docs/LIVE_DATA.md; TESTING.md: Phase 3 display bring-up recorded as passed.
+
 ### Added — 2026-12-11 (first output on the real panels)
 - `[matrix] port_panels` (D-024): configurable bonnet-port → panel mapping, default port 1 = center,
   2 = left, 3 = right; `MatrixDisplay` re-tiles the 192×64 frame accordingly.

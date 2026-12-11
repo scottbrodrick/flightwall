@@ -16,6 +16,11 @@ include_ground = false
 # ADS-B emitter categories to include (A1..A7, B*, C*). Empty = all.
 categories = []
 include_military = true
+# Airline flights only (ICAO airline prefix + flight number, e.g. UAL1544, SKW5432, FDX12):
+# hides private planes, N-number callsigns, military and helicopters (D-025). false = everything.
+commercial_only = true
+# Airline-style callsigns that are really private business jets (NetJets, Flexjet, VistaJet, ...)
+exclude_operators = ["EJA", "LXJ", "VJT", "EJM", "XOJ"]
 stale_after_seconds = 30        # positions older than this are ignored
 switch_hysteresis_miles = 0.5   # new aircraft must be this much closer to take over
 min_dwell_seconds = 20          # keep showing an aircraft at least this long

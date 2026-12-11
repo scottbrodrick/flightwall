@@ -11,11 +11,11 @@ Run: `pytest` from the repo root. Live APIs are never called in tests; recorded 
 | Area | Test file | Status |
 |---|---|---|
 | Distance, bearing, compass, units | `tests/test_geo.py` | **TESTED** — 23 passing (2026-12-09) |
-| Config validation | `tests/test_config.py` | Planned (Phase 4/5) |
-| Position response parsing (each provider, incl. malformed/missing fields) | `tests/test_providers_*.py` | Planned (Phase 5) |
-| Aircraft selection: radius, altitude, category, stale, ground, hysteresis, dwell | `tests/test_selection.py` | Planned (Phase 5) |
-| Metadata cache: hit, miss, TTL expiry, negative caching | `tests/test_cache.py` | Planned (Phase 5) |
-| Rate limit / timeout / back-off / provider fallback | `tests/test_resilience.py` | Planned (Phase 5) |
+| Config loading/validation, `set-home` | `tests/test_app.py` | **TESTED** (2026-12-11) |
+| Position + ADSBDB response parsing (incl. malformed/missing fields), HTTP errors | `tests/test_providers.py` | **TESTED** with synthetic fixtures (2026-12-11); live responses not yet recorded |
+| Aircraft selection: commercial-only, radius, altitude, category, stale, ground, hysteresis, dwell; route sanity check | `tests/test_selection.py` | **TESTED** (2026-12-11) |
+| Metadata cache: hit, miss, TTL expiry, negative caching | `tests/test_providers.py` | **TESTED** in-memory cache (2026-12-11); SQLite cache planned |
+| Rate limit / timeout / back-off / provider fallback / degraded state / night dimming | `tests/test_app.py` | **TESTED** with fake providers (2026-12-11) |
 | Rendering: golden-image comparison per layout; text fits; no fabricated fields | `tests/test_render.py` | **TESTED** — golden images for 8 sample flights + idle clock (2026-12-09) |
 | Matrix re-tiling 192×64 → 64×192; simulator geometry, color pipeline | `tests/test_display.py` | **TESTED** (2026-12-09); re-tiling still to be confirmed on real panels |
 | Climb/cruise/descent classification | `tests/test_status.py` | **TESTED** (2026-12-09) |
@@ -36,6 +36,10 @@ Results are recorded with date, who performed it, and measurements.
 
 ### Phase 3 — display
 
+**Display bring-up PASSED 2026-12-11 (Scott, photo):** `panel_test frame` shows Layout A on all
+three panels in the correct left/center/right order, upright, with text continuous across both
+seams. Power, current, refresh and thermal measurements below are still open.
+
 **2026-12-11 (reported by Scott):** all three panels light with the library demo
 (`demo -D4 --led-rows=64 --led-cols=64 --led-parallel=3 --led-gpio-mapping=regular --led-slowdown-gpio=4`);
 no `--led-panel-type` needed. Cabling: port 1 = center, port 2 = left, port 3 = right (D-024).
@@ -52,13 +56,19 @@ Panel test command (on the Pi, from `~/flightwall`):
 - [ ] Bonnet E-line switch set; bonnet seated on standoffs.
 - [ ] Panel 1 alone on Port 1: demo runs, full 64×64, no ghosting or missing rows.
 - [ ] Repeat for each panel on each port (catches a bad panel or cable).
-- [ ] All three panels in parallel (ports 1, 2, 3): correct order left→center→right, orientation upright. (Lighting OK 2026-12-11; order/orientation check = `panel_test ids`.)
+- [x] All three panels in parallel (ports 1, 2, 3): correct order left→center→right, orientation upright. — **PASSED 2026-12-11 (Scott, photo of `panel_test frame`)**
 - [ ] Color check: pure R, G, B, white, amber, light blue; gray ramp for gamma.
 - [ ] Refresh: library-reported refresh ≥ 200 Hz target; no visible flicker by eye and on phone camera.
 - [ ] Brightness range: readable at 10 %, comfortable at intended daytime level.
 - [ ] Current at 5 V: idle black, typical flight screen, full white at 100 % and at the brightness cap.
 - [ ] Voltage at far panel under full-white load ≥ 4.9 V.
 - [ ] Temperatures after 1 h full brightness: panels, PSU, Pi SoC (`vcgencmd measure_temp`), no throttling (`vcgencmd get_throttled` = 0x0).
+
+### Phase 5 — live data (procedure: LIVE_DATA.md)
+- [ ] `python -m flightwall list` on the Pi returns aircraft from airplanes.live with the real home location.
+- [ ] `sudo .venv/bin/python -m flightwall run` shows a real overhead flight; identity checked against a flight-tracking website.
+- [ ] Service installed (`tools/pi/install-service.sh`); display comes back by itself after `sudo reboot`.
+- [ ] 24 h run: `journalctl -u flightwall` shows ≤ 1 unwanted switch per hour, no crashes, no rate-limit errors.
 
 ### Phase 7 — electrical and enclosure
 - [ ] Earth continuity cord ground ↔ PSU FG ↔ metal chassis < 0.1 Ω.

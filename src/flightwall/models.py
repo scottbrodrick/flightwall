@@ -36,6 +36,8 @@ class Aircraft:
     category: str | None = None               # ADS-B emitter category, e.g. "A3"
     military: bool = False
     seen_pos_s: float | None = None           # seconds since last position update
+    description: str | None = None            # provider's type text, e.g. "BOEING 737-800"
+    operator: str | None = None               # provider's owner/operator text, if any
 
 
 @dataclass(frozen=True)
