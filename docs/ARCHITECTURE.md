@@ -7,7 +7,7 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
 ```
              Internet                                Raspberry Pi 4 (Pi OS Lite 64-bit)
  ┌─────────────────────────┐        ┌──────────────────────────────────────────────────────────┐
- │ airplanes.live / adsb.lol│◄──────┤ flightwall-core (systemd, Restart=always, WatchdogSec)    │
+ │ adsb.fi / adsb.lol       │◄──────┤ flightwall-core (systemd, Restart=always, WatchdogSec)    │
  │  (positions, every ~8 s) │       │                                                          │
  │ ADSBDB (aircraft, routes)│◄──────┤  PositionProvider ─► Selector ─► MetadataService ─┐      │
  └─────────────────────────┘        │       (+fallback)      (geo.py)   (cache.py/SQLite)│      │
@@ -73,7 +73,7 @@ ASSUMPTION come from memory/community knowledge and must be re-checked before im
 
 | Provider | Positions | Cost | Key | Rate limit | Route data | Reg/type | Terms | Fit for 24/7 home use |
 |---|---|---|---|---|---|---|---|---|
-| **airplanes.live** | REST `/v2/point/{lat}/{lon}/{nm}`, ≤ 250 nm | Free | None (today) | 1 req/s | No | Yes (`r`, `t`, `desc`, `ownOp` fields — ASSUMPTION) | Non-commercial; no SLA; may require feeding in future | **Good — primary** |
+| **airplanes.live** | REST `/v2/point/{lat}/{lon}/{nm}`, ≤ 250 nm | Free | None (today) | 1 req/s | No | Yes (`r`, `t`, `desc`, `ownOp` fields — ASSUMPTION) | Non-commercial; no SLA. **Feeder-only since Aug 2026 (HTTP 403)** | Not usable (D-027) |
 | **adsb.lol** | REST, readsb-compatible point query (ASSUMPTION: same `/v2/point` shape) | Free | None (today); future key via feeding | Dynamic | Yes: `routeset` endpoint (ASSUMPTION) | Yes | ODbL data, BSD code | **Good — fallback + route cross-check** |
 | ADS-B Exchange | REST via RapidAPI | ~$10 / 10k req/month | Yes | 10k/month | No | Yes | Non-commercial community tier | Poor: 10k req/month ≈ one request every 4.5 min |
 | OpenSky Network | REST bounding box | Free | OAuth2 account for more credits | 4,000 credits/day with account (~1 req per 22 s for small box) | Limited | Limited | Non-commercial without license | Fallback only |
@@ -82,7 +82,7 @@ ASSUMPTION come from memory/community knowledge and must be re-checked before im
 | **ADSBDB** | — (metadata only) | Free | None | Not published (ASSUMPTION: modest) | Callsign → route | Hex → type, reg, operator, photo | Free public API | **Good — metadata** |
 | FlightAware AeroAPI | Flight status | Personal tier: no minimum, first $5/month of queries free; 10 result sets/min | Yes | 10/min | Authoritative routes | Yes | Personal/academic only | Optional later upgrade for route accuracy (D-011) |
 
-**Recommendation (D-008/D-009):** airplanes.live → fallback adsb.lol for positions at 8 s
+**Recommendation (D-027 replaces D-008; D-009):** adsb.fi (`/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`, 1 req/s, personal non-commercial) → fallback adsb.lol (500/day without key, so every 3 min) for positions at 8 s
 (≈ 10,800 requests/day, well within a 1 req/s limit); ADSBDB for aircraft and routes, cached.
 Total cost: $0. Keep an eye on the "may require feeding in the future" notes; a cheap local ADS-B
 receiver is the hedge (already in the enhancement list).

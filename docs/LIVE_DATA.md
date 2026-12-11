@@ -1,7 +1,8 @@
 # Live flight data on the Pi (Phase 5)
 
-What runs: `python -m flightwall run` polls airplanes.live every 8 s for aircraft within the radius
-of your home (adsb.lol takes over after 3 failures in a row and the primary is retried every 5 min),
+What runs: `python -m flightwall run` polls adsb.fi every 8 s for aircraft within the radius
+of your home (adsb.lol takes over after 3 failures in a row, or at once if adsb.fi refuses access, and
+adsb.fi is retried every 5 min; adsb.lol is polled only every 3 min because of its daily quota),
 keeps only commercial flights (D-025), picks the closest one (a new aircraft must be 0.5 mi closer
 and the current one must have been shown 20 s before it switches), looks up aircraft type, airline
 and route in ADSBDB (cached in memory), hides any route that doesn't fit the aircraft's position
@@ -29,6 +30,14 @@ is never committed or pushed.
 7. **Make it start by itself.** `sudo tools/pi/install-service.sh`. From now on it starts at every
    boot and restarts if it ever crashes.
 
+## If `list` says "access refused (HTTP 403)"
+
+Your config was created before 2026-12-11 and still names airplanes.live. Switch it to adsb.fi:
+
+```
+sed -i 's/^position = "airplanes_live".*/position = "adsb_fi"/' config/flightwall.toml
+```
+
 ## Everyday commands (on the Pi, in ~/flightwall)
 
 | Command | What it does |
@@ -52,9 +61,17 @@ is never committed or pushed.
 
 ## Data sources and limits
 
-- airplanes.live `GET /v2/point/{lat}/{lon}/{nm}`: free, no key, non-commercial use, 1 request/s
-  limit (we use one per 8 s).
-- adsb.lol same API: fallback only.
+Checked 2026-12-11 (D-027):
+
+- **adsb.fi** `GET https://opendata.adsb.fi/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`: free, no key,
+  1 request/s (we use one per 8 s), personal non-commercial use only, must credit adsb.fi
+  (<https://adsb.fi>). Error responses count toward a temporary IP block, hence the back-off.
+- **adsb.lol** `GET https://api.adsb.lol/v2/point/{lat}/{lon}/{nm}`: fallback. 500 requests/day per IP
+  without a key, so it is polled every 3 min. A free key (<https://www.adsb.lol/request>, 1,000/day)
+  allows every 90 s: put `ADSBLOL_API_KEY=yourkey` in `/etc/flightwall/secrets.env`
+  (`sudo chmod 600` it) and restart.
+- **airplanes.live**: closed its public API to non-feeders in August 2026 (HTTP 403). Selectable
+  with `position = "airplanes_live"` only if you ever feed it with your own receiver.
 - ADSBDB `GET /v0/aircraft/{hex}?callsign=`: about one request per new aircraft; results cached in
   memory (aircraft 30 days, routes 24 h, unknown 6 h). The cache resets when the service restarts;
   a SQLite cache is planned with the web panel (D-009).

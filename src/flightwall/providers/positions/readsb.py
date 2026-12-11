@@ -1,9 +1,15 @@
-"""Point/radius queries against readsb-style JSON APIs (airplanes.live, adsb.lol).
+"""Point/radius queries against readsb-style JSON APIs (adsb.fi, adsb.lol, airplanes.live).
 
-Both serve ``GET {base}/point/{lat}/{lon}/{radius_nm}`` returning ``{"ac": [...], "now": ...}``
-with readsb aircraft fields (hex, flight, r, t, desc, ownOp, alt_baro, gs, track, baro_rate,
-geom_rate, lat, lon, seen_pos, category, dbFlags). airplanes.live: max 250 nm, 1 request/s,
-non-commercial, no key (https://airplanes.live/api-guide).
+All return ``{"ac": [...], "now": ...}`` (some older endpoints use ``"aircraft"``) with readsb
+aircraft fields (hex, flight, r, t, desc, ownOp, alt_baro, gs, track, baro_rate, geom_rate, lat,
+lon, seen_pos, category, dbFlags). Access rules checked 2026-12-11 (D-027):
+
+* adsb.fi ``/api/v3/lat/{lat}/lon/{lon}/dist/{nm}``: no key, 1 request/s, max 250 nm, personal
+  non-commercial use, cite adsb.fi (https://github.com/adsbfi/opendata). Error responses count
+  toward a temporary IP block, so we back off on errors.
+* adsb.lol ``/v2/point/{lat}/{lon}/{nm}``: 500 requests/day per IP without a key, 1,000/day with
+  a free key sent as ``x-api-key`` (https://www.adsb.lol/docs/open-data/free-adsb-api).
+* airplanes.live: feeder-only since August 2026 (HTTP 403 for everyone else).
 """
 from __future__ import annotations
 
@@ -11,10 +17,11 @@ import math
 from typing import Any
 
 from ...models import Aircraft
-from .. import ProviderError, RateLimited
+from .. import AccessDenied, ProviderError, RateLimited
 
-AIRPLANES_LIVE = "https://api.airplanes.live/v2"
-ADSB_LOL = "https://api.adsb.lol/v2"
+ADSB_FI = "https://opendata.adsb.fi/api/v3/lat/{lat}/lon/{lon}/dist/{nm}"
+ADSB_LOL = "https://api.adsb.lol/v2/point/{lat}/{lon}/{nm}"
+AIRPLANES_LIVE = "https://api.airplanes.live/v2/point/{lat}/{lon}/{nm}"
 USER_AGENT = "flightwall/0.1 (personal LED display)"
 
 
@@ -70,10 +77,13 @@ def parse_aircraft(rec: dict) -> Aircraft | None:
 
 
 def parse_response(data: Any) -> list[Aircraft]:
-    if not isinstance(data, dict) or not isinstance(data.get("ac") or [], list):
+    if not isinstance(data, dict):
+        raise ProviderError("unexpected response shape")
+    recs = data.get("ac") if "ac" in data else data.get("aircraft")
+    if not isinstance(recs or [], list):
         raise ProviderError("unexpected response shape")
     out = []
-    for rec in data.get("ac") or []:
+    for rec in recs or []:
         if isinstance(rec, dict):
             a = parse_aircraft(rec)
             if a is not None:
@@ -82,11 +92,16 @@ def parse_response(data: Any) -> list[Aircraft]:
 
 
 class ReadsbPointProvider:
-    def __init__(self, name: str, base_url: str, timeout: float = 5.0, session=None):
+    """``url_template`` has {lat}, {lon}, {nm}. ``min_interval_s`` keeps us inside the daily quota."""
+
+    def __init__(self, name: str, url_template: str, timeout: float = 5.0, session=None,
+                 min_interval_s: float = 0, api_key: str | None = None):
         self.name = name
-        self.base_url = base_url.rstrip("/")
+        self.url_template = url_template
         self.timeout = timeout
         self._session = session
+        self.min_interval_s = min_interval_s
+        self.api_key = api_key
         self.requests_made = 0
 
     @property
@@ -96,13 +111,15 @@ class ReadsbPointProvider:
 
             self._session = requests.Session()
             self._session.headers["User-Agent"] = USER_AGENT
+            if self.api_key:
+                self._session.headers["x-api-key"] = self.api_key
         return self._session
 
     def fetch(self, lat: float, lon: float, radius_nm: float) -> list[Aircraft]:
         import requests
 
         radius = max(1, min(250, int(math.ceil(radius_nm))))
-        url = f"{self.base_url}/point/{lat:.4f}/{lon:.4f}/{radius}"
+        url = self.url_template.format(lat=f"{lat:.4f}", lon=f"{lon:.4f}", nm=radius)
         self.requests_made += 1
         try:
             r = self.session.get(url, timeout=self.timeout)
@@ -110,6 +127,8 @@ class ReadsbPointProvider:
             raise ProviderError(f"{self.name}: {type(e).__name__}") from e
         if r.status_code == 429:
             raise RateLimited(_num(r.headers.get("Retry-After")))
+        if r.status_code in (401, 403):
+            raise AccessDenied(f"{self.name}: access refused (HTTP {r.status_code})")
         if r.status_code != 200:
             raise ProviderError(f"{self.name}: HTTP {r.status_code}")
         try:

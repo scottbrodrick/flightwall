@@ -72,7 +72,7 @@ class TrackingConfig:
 
 @dataclass(frozen=True)
 class ProvidersConfig:
-    position: str = "airplanes_live"
+    position: str = "adsb_fi"                 # D-027: airplanes.live went feeder-only
     position_fallback: str = "adsb_lol"
     metadata: str = "adsbdb"
     poll_interval_seconds: float = 8

@@ -65,7 +65,7 @@ Panel test command (on the Pi, from `~/flightwall`):
 - [ ] Temperatures after 1 h full brightness: panels, PSU, Pi SoC (`vcgencmd measure_temp`), no throttling (`vcgencmd get_throttled` = 0x0).
 
 ### Phase 5 — live data (procedure: LIVE_DATA.md)
-- [ ] `python -m flightwall list` on the Pi returns aircraft from airplanes.live with the real home location.
+- [ ] `python -m flightwall list` on the Pi returns aircraft with the real home location. 2026-12-11 first try (Scott): airplanes.live HTTP 403 (feeder-only since Aug 2026) → switched to adsb.fi (D-027); retest pending.
 - [ ] `sudo .venv/bin/python -m flightwall run` shows a real overhead flight; identity checked against a flight-tracking website.
 - [ ] Service installed (`tools/pi/install-service.sh`); display comes back by itself after `sudo reboot`.
 - [ ] 24 h run: `journalctl -u flightwall` shows ≤ 1 unwanted switch per hour, no crashes, no rate-limit errors.

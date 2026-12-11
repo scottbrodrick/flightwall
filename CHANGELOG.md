@@ -4,6 +4,12 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Changed — 2026-12-11 (data source)
+- Position data now from adsb.fi, with adsb.lol as a quota-limited fallback (D-027). airplanes.live
+  answered Scott's first live run with HTTP 403: it has been feeder-only since August 2026.
+- HTTP 401/403 switches to the fallback immediately; `list` also tries the fallback.
+- Optional `ADSBLOL_API_KEY` from `/etc/flightwall/secrets.env` (service `EnvironmentFile`).
+
 ### Added — 2026-12-11 (live flight data)
 - `python -m flightwall run`: live display loop (airplanes.live, adsb.lol fallback after 3 failures,
   exponential back-off, degraded "no data" idle screen, night dimming); `list` prints nearby

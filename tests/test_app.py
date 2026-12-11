@@ -8,7 +8,7 @@ import pytest
 from flightwall import app
 from flightwall.config import Config, load_config
 from flightwall.models import Aircraft, AircraftInfo, Airline, Airport, Route
-from flightwall.providers import ProviderError, RateLimited
+from flightwall.providers import AccessDenied, ProviderError, RateLimited
 from flightwall.providers.metadata.adsbdb import Metadata
 from flightwall.render import render_frame
 from flightwall.selection import Candidate
@@ -22,8 +22,8 @@ UAL = Aircraft("a1b2c3", HOME[0] + 0.01, HOME[1], callsign="UAL1544", altitude_f
 
 
 class FakeProvider:
-    def __init__(self, name, results):
-        self.name, self.results, self.calls = name, list(results), 0
+    def __init__(self, name, results, min_interval_s=0):
+        self.name, self.results, self.calls, self.min_interval_s = name, list(results), 0, min_interval_s
 
     def fetch(self, lat, lon, nm):
         self.calls += 1
@@ -101,6 +101,30 @@ def test_failover_after_three_failures_and_back():
     assert t.status.provider == "p" and t._primary_failures == 0
 
 
+def test_access_denied_fails_over_at_once_and_fallback_quota_is_respected():
+    p = FakeProvider("airplanes_live", [AccessDenied("403")])
+    f = FakeProvider("adsb_lol", [[UAL]], min_interval_s=180)
+    t, clock = tracker(p, f)
+    assert t.poll().aircraft.hex == "a1b2c3" and t.status.provider == "adsb_lol"
+    assert t._next_poll - clock.t == 180
+
+
+def test_access_denied_without_fallback_backs_off():
+    t, clock = tracker(FakeProvider("p", [AccessDenied("403")]))
+    assert t.poll() is None and t._next_poll - clock.t == 8
+
+
+def test_cli_list_falls_back(monkeypatch, capsys):
+    from flightwall import __main__ as cli
+
+    provs = {"adsb_fi": FakeProvider("adsb_fi", [AccessDenied("adsb_fi: access refused (HTTP 403)")]),
+             "adsb_lol": FakeProvider("adsb_lol", [[UAL]])}
+    monkeypatch.setattr(cli, "make_provider", lambda name, timeout: provs[name])
+    assert cli.main(["--config", EXAMPLE, "list", "--no-metadata"]) == 0
+    out = capsys.readouterr().out
+    assert "access refused" in out and "adsb_lol: 1 aircraft" in out
+
+
 def test_backoff_and_degraded():
     p = FakeProvider("p", [[UAL], ProviderError("x")])
     t, clock = tracker(p)
@@ -145,7 +169,7 @@ def test_brightness_without_dimming():
 def test_config_example_and_local(tmp_path):
     ex = load_config(Path(__file__).parents[1] / "config" / "flightwall.example.toml")
     assert ex.is_placeholder_location and ex.tracking.commercial_only and ex.tracking.radius_miles == 5
-    assert ex.providers.position == "airplanes_live" and "EJA" in ex.tracking.exclude_operators
+    assert ex.providers.position == "adsb_fi" and ex.providers.position_fallback == "adsb_lol" and "EJA" in ex.tracking.exclude_operators
     local = tmp_path / "flightwall.toml"
     local.write_text('[location]\nlatitude = 41.70\nlongitude = -88.20\n[tracking]\ncategories = ["a3"]\n')
     cfg = load_config(local)

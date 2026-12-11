@@ -26,7 +26,7 @@ flightwall/
 │   ├── sim/                   Display simulator CLI + sample flights  [implemented + tested]
 │   ├── config.py              Load + validate TOML config  [implemented + tested]
 │   ├── app.py, __main__.py    Live loop: python -m flightwall list|run|set-home  [implemented + tested]
-│   ├── providers/positions/   Live position feeds (airplanes.live, adsb.lol)  [implemented + tested]
+│   ├── providers/positions/   Live position feeds (adsb.fi, adsb.lol)  [implemented + tested]
 │   ├── providers/metadata/    Aircraft / airline / route lookups (ADSBDB, memory cache)  [implemented + tested]
 │   ├── selection.py           Commercial-only filter, closest aircraft, dwell + hysteresis  [implemented + tested]
 │   ├── render/                Pillow renderer: layouts, themes, bitmap fonts, icons  [first layout]
@@ -72,6 +72,11 @@ Sample flights live in `src/flightwall/sim/sample_flights.json` (invented data, 
 
 Raspberry Pi setup: follow [docs/PI_SETUP.md](docs/PI_SETUP.md) (scripts in `tools/pi/`).
 Live flights on the panels: [docs/LIVE_DATA.md](docs/LIVE_DATA.md).
+
+## Data sources
+
+Aircraft positions: [adsb.fi](https://adsb.fi) open data (personal, non-commercial use), with
+[adsb.lol](https://adsb.lol) (ODbL 1.0) as fallback. Aircraft and route details: [ADSBDB](https://www.adsbdb.com).
 
 ## Documents
 
