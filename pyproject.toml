@@ -1,7 +1,7 @@
 [project]
 name = "flightwall"
 version = "0.0.1"
-description = "Wall-mounted 128x64 LED display of the nearest aircraft"
+description = "Wall-mounted 192x64 LED display of the nearest aircraft"
 requires-python = ">=3.11"
 dependencies = [
   "pillow>=10",
@@ -16,12 +16,18 @@ dev = ["pytest>=8"]
 # The rpi-rgb-led-matrix Python bindings are built from source on the Pi
 # (see docs/ARCHITECTURE.md); they are intentionally not a pip dependency.
 
+[project.scripts]
+flightwall-sim = "flightwall.sim.__main__:main"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"flightwall.sim" = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

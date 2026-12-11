@@ -1,0 +1,77 @@
+{
+  "_comment": "SAMPLE DATA for the display simulator. Invented but realistic flights around Naperville, IL; not live data. Fields set to null are deliberately unknown to exercise the 'never fabricate' rules.",
+  "home": {"lat": 41.7508, "lon": -88.1535},
+  "flights": [
+    {
+      "id": "united_climb",
+      "note": "Full data: airline, route, type; climbing out of ORD",
+      "aircraft": {"hex": "a1b2c3", "lat": 41.778, "lon": -88.120, "callsign": "UAL1544", "registration": "N37281", "type_code": "B38M",
+                   "altitude_ft": 12350, "ground_speed_kt": 285, "track_deg": 224, "vertical_rate_fpm": 2100, "category": "A3"},
+      "info": {"manufacturer": "Boeing", "model": "737 MAX 8"},
+      "airline": {"icao": "UAL", "iata": "UA", "name": "United Airlines"},
+      "route": {"origin": {"iata": "ORD", "city": "Chicago"}, "destination": {"iata": "LAX", "city": "Los Angeles"}}
+    },
+    {
+      "id": "southwest_descent",
+      "note": "Descending into Midway",
+      "aircraft": {"hex": "a4c5d6", "lat": 41.731, "lon": -88.098, "callsign": "SWA2817", "registration": "N8710M", "type_code": "B38M",
+                   "altitude_ft": 6800, "ground_speed_kt": 238, "track_deg": 71, "vertical_rate_fpm": -1400, "category": "A3"},
+      "info": {"manufacturer": "Boeing", "model": "737 MAX 8"},
+      "airline": {"icao": "SWA", "iata": "WN", "name": "Southwest Airlines"},
+      "route": {"origin": {"iata": "DEN", "city": "Denver"}, "destination": {"iata": "MDW", "city": "Chicago"}}
+    },
+    {
+      "id": "american_long_names",
+      "note": "Long city and airline names must fit or be shortened, never overflow",
+      "aircraft": {"hex": "a9e8f7", "lat": 41.795, "lon": -88.190, "callsign": "AAL2390", "registration": "N137AN", "type_code": "A321",
+                   "altitude_ft": 9100, "ground_speed_kt": 262, "track_deg": 31, "vertical_rate_fpm": -900, "category": "A3"},
+      "info": {"manufacturer": "Airbus", "model": "A321-231"},
+      "airline": {"icao": "AAL", "iata": "AA", "name": "American Airlines"},
+      "route": {"origin": {"iata": "DFW", "city": "Dallas-Fort Worth"}, "destination": {"iata": "ORD", "city": "Chicago"}}
+    },
+    {
+      "id": "lufthansa_cruise",
+      "note": "International widebody, high and level",
+      "aircraft": {"hex": "3c6dd2", "lat": 41.712, "lon": -88.181, "callsign": "DLH431", "registration": "D-AIXP", "type_code": "A359",
+                   "altitude_ft": 36000, "ground_speed_kt": 498, "track_deg": 92, "vertical_rate_fpm": 0, "category": "A5"},
+      "info": {"manufacturer": "Airbus", "model": "A350-900"},
+      "airline": {"icao": "DLH", "iata": "LH", "name": "Lufthansa"},
+      "route": {"origin": {"iata": "DEN", "city": "Denver"}, "destination": {"iata": "FRA", "city": "Frankfurt"}}
+    },
+    {
+      "id": "cessna_ga",
+      "note": "General aviation: no airline, no route; registration is the identifier",
+      "aircraft": {"hex": "a8f1e2", "lat": 41.762, "lon": -88.160, "callsign": "N172SP", "registration": "N172SP", "type_code": "C172",
+                   "altitude_ft": 2600, "ground_speed_kt": 104, "track_deg": 312, "vertical_rate_fpm": 100, "category": "A1"},
+      "info": {"manufacturer": "Cessna", "model": "172S Skyhawk"},
+      "airline": null,
+      "route": null
+    },
+    {
+      "id": "fedex_partial_route",
+      "note": "Cargo flight with origin unknown: unknown side shows '--'",
+      "aircraft": {"hex": "a0b1c2", "lat": 41.745, "lon": -88.230, "callsign": "FDX1207", "registration": "N851FD", "type_code": "B763",
+                   "altitude_ft": 24000, "ground_speed_kt": 410, "track_deg": 268, "vertical_rate_fpm": 1500, "category": "A5"},
+      "info": {"manufacturer": "Boeing", "model": "767-300F"},
+      "airline": {"icao": "FDX", "iata": "FX", "name": "FedEx"},
+      "route": {"origin": null, "destination": {"iata": "MEM", "city": "Memphis"}}
+    },
+    {
+      "id": "military_minimal",
+      "note": "Military tanker, only callsign/type known; no route, no vertical rate",
+      "aircraft": {"hex": "ae1234", "lat": 41.70, "lon": -88.10, "callsign": "REACH342", "type_code": "C17",
+                   "altitude_ft": 21000, "ground_speed_kt": 380, "track_deg": 180, "vertical_rate_fpm": null, "category": "A5", "military": true},
+      "info": {},
+      "airline": null,
+      "route": null
+    },
+    {
+      "id": "bare_minimum",
+      "note": "Only a position: everything else unknown",
+      "aircraft": {"hex": "a77777", "lat": 41.76, "lon": -88.14},
+      "info": {},
+      "airline": null,
+      "route": null
+    }
+  ]
+}

@@ -1,0 +1,1007 @@
+{
+ "AAL": {
+  "name": "American Airlines",
+  "iata": "AA",
+  "source": "soaring-symbols"
+ },
+ "AAR": {
+  "name": "Asiana Airlines",
+  "iata": "OZ",
+  "source": "soaring-symbols"
+ },
+ "AAW": {
+  "name": "Afriqiyah Airways",
+  "iata": "8U",
+  "source": "soaring-symbols"
+ },
+ "AAY": {
+  "name": "Allegiant Air",
+  "iata": "G4",
+  "source": "soaring-symbols"
+ },
+ "ABN": {
+  "name": "Air Albania",
+  "iata": "ZB",
+  "source": "soaring-symbols"
+ },
+ "ABX": {
+  "name": "ABX Air",
+  "iata": "GB",
+  "source": "handmade"
+ },
+ "ABY": {
+  "name": "Air Arabia",
+  "iata": "G9",
+  "source": "soaring-symbols"
+ },
+ "ACA": {
+  "name": "Air Canada",
+  "iata": "AC",
+  "source": "soaring-symbols"
+ },
+ "ADY": {
+  "name": "Air Arabia Abu Dhabi",
+  "iata": "3L",
+  "source": "soaring-symbols"
+ },
+ "AEA": {
+  "name": "Air Europa",
+  "iata": "UX",
+  "source": "soaring-symbols"
+ },
+ "AEE": {
+  "name": "Aegean Airlines",
+  "iata": "A3",
+  "source": "soaring-symbols"
+ },
+ "AFG": {
+  "name": "Ariana Afghan Airlines",
+  "iata": "FG",
+  "source": "soaring-symbols"
+ },
+ "AFR": {
+  "name": "Air France",
+  "iata": "AF",
+  "source": "soaring-symbols"
+ },
+ "AHY": {
+  "name": "Azerbaijan Airlines",
+  "iata": "J2",
+  "source": "soaring-symbols"
+ },
+ "AIC": {
+  "name": "Air India",
+  "iata": "AI",
+  "source": "soaring-symbols"
+ },
+ "AKJ": {
+  "name": "Akasa Air",
+  "iata": "QP",
+  "source": "soaring-symbols"
+ },
+ "ALK": {
+  "name": "SriLankan Airlines",
+  "iata": "UL",
+  "source": "soaring-symbols"
+ },
+ "AMC": {
+  "name": "Air Malta",
+  "iata": "KM",
+  "source": "soaring-symbols"
+ },
+ "AMU": {
+  "name": "Air Macau",
+  "iata": "NX",
+  "source": "soaring-symbols"
+ },
+ "AMX": {
+  "name": "Aerom\u00e9xico",
+  "iata": "AM",
+  "source": "soaring-symbols"
+ },
+ "ANA": {
+  "name": "All Nippon Airways",
+  "iata": "NH",
+  "source": "handmade"
+ },
+ "ANG": {
+  "name": "Air Niugini",
+  "iata": "PX",
+  "source": "soaring-symbols"
+ },
+ "ANZ": {
+  "name": "Air New Zealand",
+  "iata": "NZ",
+  "source": "soaring-symbols"
+ },
+ "ARE": {
+  "name": "LATAM Airlines Colombia",
+  "iata": "4C",
+  "source": "soaring-symbols"
+ },
+ "ARG": {
+  "name": "Aerol\u00edneas Argentinas",
+  "iata": "AR",
+  "source": "soaring-symbols"
+ },
+ "ASA": {
+  "name": "Alaska Airlines",
+  "iata": "AS",
+  "source": "handmade"
+ },
+ "ASL": {
+  "name": "Air Serbia",
+  "iata": "JU",
+  "source": "soaring-symbols"
+ },
+ "ASV": {
+  "name": "Air Seoul",
+  "iata": "RS",
+  "source": "soaring-symbols"
+ },
+ "ATC": {
+  "name": "Air Tanzania",
+  "iata": "TC",
+  "source": "soaring-symbols"
+ },
+ "ATN": {
+  "name": "Air Transport International",
+  "iata": "8C",
+  "source": "handmade"
+ },
+ "AUA": {
+  "name": "Austrian Airlines",
+  "iata": "OS",
+  "source": "soaring-symbols"
+ },
+ "AVA": {
+  "name": "Avianca",
+  "iata": "AV",
+  "source": "soaring-symbols"
+ },
+ "AZP": {
+  "name": "Paranair",
+  "iata": "ZP",
+  "source": "soaring-symbols"
+ },
+ "AZU": {
+  "name": "Azul Brazilian Airlines",
+  "iata": "AD",
+  "source": "soaring-symbols"
+ },
+ "BAV": {
+  "name": "Bamboo Airways",
+  "iata": "QH",
+  "source": "soaring-symbols"
+ },
+ "BAW": {
+  "name": "British Airways",
+  "iata": "BA",
+  "source": "soaring-symbols"
+ },
+ "BBC": {
+  "name": "Biman Bangladesh Airlines",
+  "iata": "BG",
+  "source": "soaring-symbols"
+ },
+ "BEL": {
+  "name": "Brussels Airlines",
+  "iata": "SN",
+  "source": "soaring-symbols"
+ },
+ "BER": {
+  "name": "Air Berlin",
+  "iata": "AB",
+  "source": "soaring-symbols"
+ },
+ "BKP": {
+  "name": "Bangkok Airways",
+  "iata": "PG",
+  "source": "soaring-symbols"
+ },
+ "BLX": {
+  "name": "TUI fly Nordic",
+  "iata": "6B",
+  "source": "soaring-symbols"
+ },
+ "BMA": {
+  "name": "BermudAir",
+  "iata": "2T",
+  "source": "soaring-symbols"
+ },
+ "BOT": {
+  "name": "Air Botswana",
+  "iata": "BP",
+  "source": "soaring-symbols"
+ },
+ "BOV": {
+  "name": "Boliviana de Aviaci\u00f3n",
+  "iata": "OB",
+  "source": "soaring-symbols"
+ },
+ "BRU": {
+  "name": "Belavia",
+  "iata": "B2",
+  "source": "soaring-symbols"
+ },
+ "CAL": {
+  "name": "China Airlines",
+  "iata": "CI",
+  "source": "soaring-symbols"
+ },
+ "CCA": {
+  "name": "Air China",
+  "iata": "CA",
+  "source": "soaring-symbols"
+ },
+ "CDG": {
+  "name": "Shandong Airlines",
+  "iata": "SC",
+  "source": "soaring-symbols"
+ },
+ "CEB": {
+  "name": "Cebu Pacific",
+  "iata": "5J",
+  "source": "soaring-symbols"
+ },
+ "CEL": {
+  "name": "CEIBA Intercontinental",
+  "iata": "C2",
+  "source": "soaring-symbols"
+ },
+ "CES": {
+  "name": "China Eastern Airlines",
+  "iata": "MU",
+  "source": "soaring-symbols"
+ },
+ "CFG": {
+  "name": "Condor",
+  "iata": "DE",
+  "source": "soaring-symbols"
+ },
+ "CHH": {
+  "name": "Hainan Airlines",
+  "iata": "HU",
+  "source": "soaring-symbols"
+ },
+ "CKS": {
+  "name": "Kalitta Air",
+  "iata": "K4",
+  "source": "handmade"
+ },
+ "CLX": {
+  "name": "Cargolux",
+  "iata": "CV",
+  "source": "soaring-symbols"
+ },
+ "CMP": {
+  "name": "Copa Airlines",
+  "iata": "CM",
+  "source": "soaring-symbols"
+ },
+ "CPA": {
+  "name": "Cathay Pacific",
+  "iata": "CX",
+  "source": "soaring-symbols"
+ },
+ "CSC": {
+  "name": "Sichuan Airlines",
+  "iata": "3U",
+  "source": "soaring-symbols"
+ },
+ "CSN": {
+  "name": "China Southern Airlines",
+  "iata": "CZ",
+  "source": "soaring-symbols"
+ },
+ "CSZ": {
+  "name": "Shenzhen Airlines",
+  "iata": "ZH",
+  "source": "soaring-symbols"
+ },
+ "CUB": {
+  "name": "Cubana de Aviaci\u00f3n",
+  "iata": "CU",
+  "source": "soaring-symbols"
+ },
+ "CXA": {
+  "name": "XiamenAir",
+  "iata": "MF",
+  "source": "soaring-symbols"
+ },
+ "CYP": {
+  "name": "Cyprus Airways",
+  "iata": "CY",
+  "source": "soaring-symbols"
+ },
+ "DAH": {
+  "name": "Air Alg\u00e9rie",
+  "iata": "AH",
+  "source": "soaring-symbols"
+ },
+ "DAL": {
+  "name": "Delta Air Lines",
+  "iata": "DL",
+  "source": "soaring-symbols"
+ },
+ "DKH": {
+  "name": "Juneyao Air",
+  "iata": "HO",
+  "source": "soaring-symbols"
+ },
+ "DLA": {
+  "name": "Air Dolomiti",
+  "iata": "EN",
+  "source": "soaring-symbols"
+ },
+ "DLH": {
+  "name": "Lufthansa",
+  "iata": "LH",
+  "source": "soaring-symbols"
+ },
+ "DSM": {
+  "name": "LATAM Airlines Argentina",
+  "iata": "4M",
+  "source": "soaring-symbols"
+ },
+ "DTA": {
+  "name": "TAAG Angola Airlines",
+  "iata": "DT",
+  "source": "soaring-symbols"
+ },
+ "EDV": {
+  "name": "Endeavor Air",
+  "iata": "9E",
+  "source": "handmade"
+ },
+ "EIN": {
+  "name": "Aer Lingus",
+  "iata": "EI",
+  "source": "soaring-symbols"
+ },
+ "ELY": {
+  "name": "El Al",
+  "iata": "LY",
+  "source": "soaring-symbols"
+ },
+ "ENY": {
+  "name": "Envoy Air",
+  "iata": "MQ",
+  "source": "handmade"
+ },
+ "ETH": {
+  "name": "Ethiopian Airlines",
+  "iata": "ET",
+  "source": "soaring-symbols"
+ },
+ "EVA": {
+  "name": "EVA Air",
+  "iata": "BR",
+  "source": "soaring-symbols"
+ },
+ "EWG": {
+  "name": "Eurowings",
+  "iata": "EW",
+  "source": "soaring-symbols"
+ },
+ "EXS": {
+  "name": "Jet2.com",
+  "iata": "LS",
+  "source": "soaring-symbols"
+ },
+ "EZY": {
+  "name": "easyJet",
+  "iata": "U2",
+  "source": "soaring-symbols"
+ },
+ "FDX": {
+  "name": "FedEx Express",
+  "iata": "FX",
+  "source": "handmade"
+ },
+ "FFM": {
+  "name": "Firefly",
+  "iata": "FY",
+  "source": "soaring-symbols"
+ },
+ "FFT": {
+  "name": "Frontier Airlines",
+  "iata": "F9",
+  "source": "soaring-symbols"
+ },
+ "FIN": {
+  "name": "Finnair",
+  "iata": "AY",
+  "source": "soaring-symbols"
+ },
+ "FJI": {
+  "name": "Fiji Airways",
+  "iata": "FJ",
+  "source": "soaring-symbols"
+ },
+ "FLI": {
+  "name": "Atlantic Airways",
+  "iata": "RC",
+  "source": "soaring-symbols"
+ },
+ "GEC": {
+  "name": "Lufthansa Cargo",
+  "iata": "LH",
+  "source": "soaring-symbols"
+ },
+ "GFA": {
+  "name": "Gulf Air",
+  "iata": "GF",
+  "source": "soaring-symbols"
+ },
+ "GIA": {
+  "name": "Garuda Indonesia",
+  "iata": "GA",
+  "source": "soaring-symbols"
+ },
+ "GJS": {
+  "name": "GoJet Airlines",
+  "iata": "G7",
+  "source": "handmade"
+ },
+ "GLG": {
+  "name": "Avianca Ecuador",
+  "iata": "2K",
+  "source": "soaring-symbols"
+ },
+ "GLO": {
+  "name": "Gol Linhas A\u00e9reas",
+  "iata": "G3",
+  "source": "soaring-symbols"
+ },
+ "GRL": {
+  "name": "Air Greenland",
+  "iata": "GL",
+  "source": "soaring-symbols"
+ },
+ "GTI": {
+  "name": "Atlas Air",
+  "iata": "5Y",
+  "source": "handmade"
+ },
+ "HKE": {
+  "name": "HK Express",
+  "iata": "UO",
+  "source": "soaring-symbols"
+ },
+ "HVN": {
+  "name": "Vietnam Airlines",
+  "iata": "VN",
+  "source": "soaring-symbols"
+ },
+ "IBE": {
+  "name": "Iberia",
+  "iata": "IB",
+  "source": "soaring-symbols"
+ },
+ "ICE": {
+  "name": "Icelandair",
+  "iata": "FI",
+  "source": "soaring-symbols"
+ },
+ "ICV": {
+  "name": "Cargolux Italia",
+  "iata": "C8",
+  "source": "soaring-symbols"
+ },
+ "IGO": {
+  "name": "IndiGo",
+  "iata": "6E",
+  "source": "soaring-symbols"
+ },
+ "JAF": {
+  "name": "TUI fly Belgium",
+  "iata": "TB",
+  "source": "soaring-symbols"
+ },
+ "JAL": {
+  "name": "Japan Airlines",
+  "iata": "JL",
+  "source": "soaring-symbols"
+ },
+ "JBU": {
+  "name": "JetBlue",
+  "iata": "B6",
+  "source": "handmade"
+ },
+ "JIA": {
+  "name": "PSA Airlines",
+  "iata": "OH",
+  "source": "handmade"
+ },
+ "JJP": {
+  "name": "Jetstar Japan",
+  "iata": "GK",
+  "source": "soaring-symbols"
+ },
+ "JNA": {
+  "name": "Jin Air",
+  "iata": "LJ",
+  "source": "soaring-symbols"
+ },
+ "JST": {
+  "name": "Jetstar",
+  "iata": "JQ",
+  "source": "soaring-symbols"
+ },
+ "KAC": {
+  "name": "Kuwait Airways",
+  "iata": "KU",
+  "source": "soaring-symbols"
+ },
+ "KAL": {
+  "name": "Korean Air",
+  "iata": "KE",
+  "source": "soaring-symbols"
+ },
+ "KLM": {
+  "name": "KLM",
+  "iata": "KL",
+  "source": "soaring-symbols"
+ },
+ "KMM": {
+  "name": "KM Malta Airlines",
+  "iata": "KM",
+  "source": "soaring-symbols"
+ },
+ "KNE": {
+  "name": "flynas",
+  "iata": "XY",
+  "source": "soaring-symbols"
+ },
+ "KQA": {
+  "name": "Kenya Airways",
+  "iata": "KQ",
+  "source": "soaring-symbols"
+ },
+ "KZR": {
+  "name": "Air Astana",
+  "iata": "KC",
+  "source": "soaring-symbols"
+ },
+ "LAE": {
+  "name": "LATAM Cargo Colombia",
+  "iata": "L7",
+  "source": "soaring-symbols"
+ },
+ "LAM": {
+  "name": "Air Mozambique",
+  "iata": "TM",
+  "source": "soaring-symbols"
+ },
+ "LAN": {
+  "name": "LATAM Airlines Chile",
+  "iata": "LA",
+  "source": "soaring-symbols"
+ },
+ "LAP": {
+  "name": "LATAM Airlines Paraguay",
+  "iata": "PZ",
+  "source": "soaring-symbols"
+ },
+ "LCO": {
+  "name": "LATAM Cargo Chile",
+  "iata": "UC",
+  "source": "soaring-symbols"
+ },
+ "LGL": {
+  "name": "Luxair",
+  "iata": "LG",
+  "source": "soaring-symbols"
+ },
+ "LNE": {
+  "name": "LATAM Airlines Ecuador",
+  "iata": "XL",
+  "source": "soaring-symbols"
+ },
+ "LNI": {
+  "name": "Lion Air",
+  "iata": "JT",
+  "source": "soaring-symbols"
+ },
+ "LOT": {
+  "name": "LOT Polish Airlines",
+  "iata": "LO",
+  "source": "soaring-symbols"
+ },
+ "LPE": {
+  "name": "LATAM Airlines Per\u00fa",
+  "iata": "LP",
+  "source": "soaring-symbols"
+ },
+ "LRC": {
+  "name": "Avianca Costa Rica",
+  "iata": "LR",
+  "source": "soaring-symbols"
+ },
+ "LTG": {
+  "name": "LATAM Cargo Brasil",
+  "iata": "M3",
+  "source": "soaring-symbols"
+ },
+ "LVL": {
+  "name": "Level",
+  "iata": "LL",
+  "source": "soaring-symbols"
+ },
+ "LZB": {
+  "name": "Bulgaria Air",
+  "iata": "FB",
+  "source": "soaring-symbols"
+ },
+ "MAC": {
+  "name": "Air Arabia Maroc",
+  "iata": "3O",
+  "source": "soaring-symbols"
+ },
+ "MAS": {
+  "name": "Malaysia Airlines",
+  "iata": "MH",
+  "source": "soaring-symbols"
+ },
+ "MAU": {
+  "name": "Air Mauritius",
+  "iata": "MK",
+  "source": "soaring-symbols"
+ },
+ "MEA": {
+  "name": "Middle East Airlines",
+  "iata": "ME",
+  "source": "soaring-symbols"
+ },
+ "MGY": {
+  "name": "Air Madagascar",
+  "iata": "MD",
+  "source": "soaring-symbols"
+ },
+ "MSR": {
+  "name": "EgyptAir",
+  "iata": "MS",
+  "source": "soaring-symbols"
+ },
+ "MXY": {
+  "name": "Breeze Airways",
+  "iata": "MX",
+  "source": "soaring-symbols"
+ },
+ "NKS": {
+  "name": "Spirit Airlines",
+  "iata": "NK",
+  "source": "handmade"
+ },
+ "NOZ": {
+  "name": "Norwegian Air Shuttle",
+  "iata": "DY",
+  "source": "soaring-symbols"
+ },
+ "NSZ": {
+  "name": "Norwegian Air Sweden",
+  "iata": "D8",
+  "source": "soaring-symbols"
+ },
+ "NWS": {
+  "name": "Nordwind Airlines",
+  "iata": "N4",
+  "source": "soaring-symbols"
+ },
+ "OAL": {
+  "name": "Olympic Air",
+  "iata": "OA",
+  "source": "soaring-symbols"
+ },
+ "OMA": {
+  "name": "Oman Air",
+  "iata": "WY",
+  "source": "soaring-symbols"
+ },
+ "PAL": {
+  "name": "Philippine Airlines",
+  "iata": "PR",
+  "source": "soaring-symbols"
+ },
+ "PGT": {
+  "name": "Pegasus Airlines",
+  "iata": "PC",
+  "source": "soaring-symbols"
+ },
+ "PIA": {
+  "name": "Pakistan International Airlines",
+  "iata": "PK",
+  "source": "soaring-symbols"
+ },
+ "PIC": {
+  "name": "Jetstar Pacific",
+  "iata": "BL",
+  "source": "soaring-symbols"
+ },
+ "PTA": {
+  "name": "Parata Air",
+  "iata": "WE",
+  "source": "soaring-symbols"
+ },
+ "QFA": {
+  "name": "Qantas",
+  "iata": "QF",
+  "source": "soaring-symbols"
+ },
+ "QTR": {
+  "name": "Qatar Airways",
+  "iata": "QR",
+  "source": "soaring-symbols"
+ },
+ "RAM": {
+  "name": "Royal Air Maroc",
+  "iata": "AT",
+  "source": "soaring-symbols"
+ },
+ "RBG": {
+  "name": "Air Arabia Egypt",
+  "iata": "E5",
+  "source": "soaring-symbols"
+ },
+ "ROT": {
+  "name": "TAROM",
+  "iata": "RO",
+  "source": "soaring-symbols"
+ },
+ "RPA": {
+  "name": "Republic Airways",
+  "iata": "YX",
+  "source": "handmade"
+ },
+ "RWD": {
+  "name": "RwandAir",
+  "iata": "WB",
+  "source": "soaring-symbols"
+ },
+ "RXI": {
+  "name": "Riyadh Air",
+  "iata": "RX",
+  "source": "soaring-symbols"
+ },
+ "RYR": {
+  "name": "Ryanair",
+  "iata": "FR",
+  "source": "soaring-symbols"
+ },
+ "SBI": {
+  "name": "S7 Airlines",
+  "iata": "S7",
+  "source": "soaring-symbols"
+ },
+ "SCX": {
+  "name": "Sun Country Airlines",
+  "iata": "SY",
+  "source": "handmade"
+ },
+ "SEJ": {
+  "name": "SpiceJet",
+  "iata": "SG",
+  "source": "soaring-symbols"
+ },
+ "SIA": {
+  "name": "Singapore Airlines",
+  "iata": "SQ",
+  "source": "soaring-symbols"
+ },
+ "SIL": {
+  "name": "Silver Airways",
+  "iata": "3M",
+  "source": "soaring-symbols"
+ },
+ "SJX": {
+  "name": "Starlux Airlines",
+  "iata": "JX",
+  "source": "soaring-symbols"
+ },
+ "SKW": {
+  "name": "SkyWest Airlines",
+  "iata": "OO",
+  "source": "handmade"
+ },
+ "SLM": {
+  "name": "Surinam Airways",
+  "iata": "PY",
+  "source": "soaring-symbols"
+ },
+ "SMR": {
+  "name": "Somon Air",
+  "iata": "SZ",
+  "source": "soaring-symbols"
+ },
+ "SOL": {
+  "name": "Solomon Airlines",
+  "iata": "IE",
+  "source": "soaring-symbols"
+ },
+ "SPQ": {
+  "name": "Sun PhuQuoc Airways",
+  "iata": "9G",
+  "source": "soaring-symbols"
+ },
+ "SVA": {
+  "name": "Saudia",
+  "iata": "SV",
+  "source": "soaring-symbols"
+ },
+ "SWA": {
+  "name": "Southwest Airlines",
+  "iata": "WN",
+  "source": "soaring-symbols"
+ },
+ "SWR": {
+  "name": "Swiss International Air Lines",
+  "iata": "LX",
+  "source": "soaring-symbols"
+ },
+ "SYR": {
+  "name": "Syrian Airlines",
+  "iata": "RB",
+  "source": "soaring-symbols"
+ },
+ "TAI": {
+  "name": "Avianca El Salvador",
+  "iata": "AV",
+  "source": "soaring-symbols"
+ },
+ "TAM": {
+  "name": "LATAM Airlines Brasil",
+  "iata": "JJ",
+  "source": "soaring-symbols"
+ },
+ "TAP": {
+  "name": "TAP Air Portugal",
+  "iata": "TP",
+  "source": "soaring-symbols"
+ },
+ "TAR": {
+  "name": "Tunisair",
+  "iata": "TU",
+  "source": "soaring-symbols"
+ },
+ "TFL": {
+  "name": "TUI fly Netherlands",
+  "iata": "OR",
+  "source": "soaring-symbols"
+ },
+ "TGZ": {
+  "name": "Georgian Airways",
+  "iata": "A9",
+  "source": "soaring-symbols"
+ },
+ "THA": {
+  "name": "Thai Airways International",
+  "iata": "TG",
+  "source": "soaring-symbols"
+ },
+ "THT": {
+  "name": "Air Tahiti Nui",
+  "iata": "TN",
+  "source": "soaring-symbols"
+ },
+ "THY": {
+  "name": "Turkish Airlines",
+  "iata": "TK",
+  "source": "soaring-symbols"
+ },
+ "TLM": {
+  "name": "Thai Lion Air",
+  "iata": "SL",
+  "source": "soaring-symbols"
+ },
+ "TOM": {
+  "name": "TUI Airways",
+  "iata": "BY",
+  "source": "soaring-symbols"
+ },
+ "TRA": {
+  "name": "Transavia",
+  "iata": "HV",
+  "source": "soaring-symbols"
+ },
+ "TSC": {
+  "name": "Air Transat",
+  "iata": "TS",
+  "source": "soaring-symbols"
+ },
+ "TUA": {
+  "name": "Turkmenistan Airlines",
+  "iata": "T5",
+  "source": "soaring-symbols"
+ },
+ "TUI": {
+  "name": "TUI fly Deutschland",
+  "iata": "X3",
+  "source": "soaring-symbols"
+ },
+ "TWB": {
+  "name": "Trinity Airways",
+  "iata": "TW",
+  "source": "soaring-symbols"
+ },
+ "UAE": {
+  "name": "Emirates",
+  "iata": "EK",
+  "source": "soaring-symbols"
+ },
+ "UAL": {
+  "name": "United Airlines",
+  "iata": "UA",
+  "source": "soaring-symbols"
+ },
+ "UBA": {
+  "name": "Myanmar National Airlines",
+  "iata": "UB",
+  "source": "soaring-symbols"
+ },
+ "UPS": {
+  "name": "UPS Airlines",
+  "iata": "5X",
+  "source": "handmade"
+ },
+ "UZB": {
+  "name": "Uzbekistan Airways",
+  "iata": "HY",
+  "source": "soaring-symbols"
+ },
+ "VAG": {
+  "name": "Vietravel Airlines",
+  "iata": "VU",
+  "source": "soaring-symbols"
+ },
+ "VBW": {
+  "name": "Air Burkina",
+  "iata": "2J",
+  "source": "soaring-symbols"
+ },
+ "VIR": {
+  "name": "Virgin Atlantic",
+  "iata": "VS",
+  "source": "soaring-symbols"
+ },
+ "VIV": {
+  "name": "Viva",
+  "iata": "VB",
+  "source": "soaring-symbols"
+ },
+ "VNL": {
+  "name": "Vanilla Air",
+  "iata": "JW",
+  "source": "soaring-symbols"
+ },
+ "VOC": {
+  "name": "Volaris Costa Rica",
+  "iata": "Q6",
+  "source": "soaring-symbols"
+ },
+ "VOE": {
+  "name": "Volotea",
+  "iata": "V7",
+  "source": "soaring-symbols"
+ },
+ "VOI": {
+  "name": "Volaris",
+  "iata": "Y4",
+  "source": "soaring-symbols"
+ },
+ "VOS": {
+  "name": "Volaris El Salvador",
+  "iata": "N3",
+  "source": "soaring-symbols"
+ },
+ "VOZ": {
+  "name": "Virgin Australia",
+  "iata": "VA",
+  "source": "soaring-symbols"
+ },
+ "WJA": {
+  "name": "WestJet",
+  "iata": "WS",
+  "source": "soaring-symbols"
+ }
+}

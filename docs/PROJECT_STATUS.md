@@ -15,6 +15,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 - [x] Proposed architecture, repo layout, decisions log
 - [x] **Phase 2: Raspberry Pi set up** — check-pi.sh 16/16 PASS (2026-12-09, Scott; TESTING.md)
 - [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
+- [x] Phase 4 started: display simulator, shared renderer, first standard layout, idle clock — TESTED in the cloud dev environment (73 tests pass, 2026-12-09); not yet run on Scott's Mac or the panels
 
 ## Waiting on Scott
 - Tell us when the Phase 3 bench parts (PSU, distribution, fuses, meter) arrive.
@@ -29,7 +30,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 | 1 Planning | Verify parts, finalize preliminary architecture | All OPEN items in HARDWARE.md §7 #1–#4 answered; Phase 3 purchases approved; repo created | No |
 | 2 Pi setup | OS, Wi-Fi, SSH, dev access, libraries, git | Pi boots Pi OS Lite 64-bit; SSH by key from dev computer; `flightwall.local` resolves; rpi-rgb-led-matrix built; repo cloned and `pytest` passes on the Pi | Pi + SD card |
 | 3 LED testing | Prove panels + bonnet + power | Every item in TESTING.md Phase 3 checklist recorded with measurements; working matrix flags saved to config | Panels, PSU, distribution |
-| 4 Graphics + simulator | Native 128×64 layouts | Simulator renders all layouts from fixtures; golden-image tests pass; ≥ 25 common airline logos; Scott approves look on simulator, then on panels | No (panels for final check) |
+| 4 Graphics + simulator | Native 192×64 layouts | Simulator renders all layouts from fixtures; golden-image tests pass; ≥ 25 common airline logos; Scott approves look on simulator, then on panels | No (panels for final check) |
 | 5 Live tracking | Real data → correct aircraft | Provider + metadata + selection + cache implemented with tests; 24 h live run logs show ≤ 1 unwanted switch per hour and zero crashes; API usage within limits | No (Pi for soak) |
 | 6 Web panel | Control & diagnostics | All F-15 settings change behavior live and persist across restart; works on iPhone Safari + desktop; diagnostics page shows temp/uptime/API stats | Pi |
 | 7 Electrical + enclosure | Single cord, mounted in enclosure | D-007 decided; TESTING.md Phase 7 checklist passed; enclosure closed 4 h within thermal limits | Enclosure, power parts |
@@ -38,7 +39,7 @@ with 23 passing tests. No hardware has been received or tested yet.
 Phases 4–6 software work can run in parallel with hardware phases 2–3.
 
 ## Can be built and tested now, before hardware arrives
-1. Display simulator (PNG + browser view with LED dots, seams, 384×192 mm scale).
+1. Display simulator (PNG + browser view with LED dots, seams, 576×192 mm scale).
 2. Data models, config loading/validation.
 3. Position providers and parsers, using recorded fixtures (and live calls from the dev computer).
 4. Selection algorithm, hysteresis, status classification.

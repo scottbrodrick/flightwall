@@ -4,6 +4,38 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — 2026-12-11 (airline logos)
+- ~200 airline logos (32×32, LED-ready) in `assets/logos/`, built by `tools/logos/build_logos.py`
+  from Soaring Symbols SVG icons, with per-airline tuning for carriers common over Naperville and
+  17 hand-made tiles (Alaska, Spirit, JetBlue, SkyWest, Envoy, Republic, PSA, Endeavor, GoJet, Sun Country,
+  FedEx, UPS, Atlas, Kalitta, ABX, ATI, ANA). Logo lookup by airline ICAO or callsign prefix;
+  generic code badge remains the fallback (D-023). Golden images updated.
+
+### Changed — 2026-12-11
+- Layout A chosen as the primary flight screen (D-022); added a horizontal divider between the
+  logo/flight block and the route row (route moved down 1 px). Golden images updated.
+
+### Changed — 2026-12-10
+- **Back to three panels, 192×64** (D-021, Scott: he ordered 3 panels; supersedes D-019). Renderer,
+  simulator and CLI default to 3 panels; golden images re-rendered at 192×64; stats line and status
+  use the larger 5×7 font when the width allows. Docs updated: topology `--led-parallel=3`, wiring
+  (third fused branch, port 2 = center panel), power budget (15 A worst case; LRS-75-5 is 14 A, see
+  HARDWARE.md §5), enclosure opening ≥ 590 × 210 mm.
+- Added `tools/mockups/` — layout options B–D and a script that renders A–D side by side as LEDs.
+
+### Added — 2026-12-09 (display simulator, Phase 4 start)
+- `flightwall.render`: native 128×64 renderer (Pillow) with BDF bitmap fonts, pixel-art icons,
+  `airport_board` and `night` themes, first standard flight layout and idle clock. Panel count
+  drives the canvas width (D-019).
+- `flightwall.display`: `MatrixDisplay` (rpi-rgb-led-matrix, re-tiles side-by-side frames for
+  `--led-parallel`), `SimulatorDisplay`, `NullDisplay`.
+- Display simulator (`python -m flightwall.sim`): LED-accurate PNGs with panel boundaries, ruler and
+  physical size; models brightness, CIE1931 correction, PWM depth and smoked acrylic; HTML viewer
+  with true-size calibration and auto-reload in `watch` mode.
+- `models.py` (data classes, `None` = unknown), `status.py` (climb/cruise/descent), sample flights,
+  generic airline badges (no trademarked logos committed).
+- Tests: rendering golden images, data-honesty rules, simulator geometry, re-tiling, status (73 total).
+
 ### Verified — 2026-12-09
 - Phase 2 complete: Raspberry Pi set up and `tools/pi/check-pi.sh` passed 16/16 on Scott's Pi (TESTING.md).
 
