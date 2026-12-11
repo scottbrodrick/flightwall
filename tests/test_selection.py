@@ -41,8 +41,9 @@ def test_filters_default():
         ac("high", 2, altitude_ft=46000), ac("mil", 0.4, callsign="RCH1", military=True),
         ac("unknown_alt", 3, altitude_ft=None),
     ]
-    got = [c.aircraft.hex for c in candidates(fleet, *HOME, T)]
+    got = [c.aircraft.hex for c in candidates(fleet, *HOME, replace(T, radius_miles=5))]
     assert got == ["near", "unknown_alt"]
+    assert "far" in [c.aircraft.hex for c in candidates(fleet, *HOME, T)]     # default 15 mi (D-029)
 
 
 def test_filters_all_traffic_when_commercial_off():

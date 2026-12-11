@@ -23,7 +23,7 @@ def render_frame(
     panels: int = 3,
     theme: str = "airport_board",
     now: datetime | None = None,
-    radius_mi: float = 5.0,
+    radius_mi: float = 15.0,
     message: str | None = None,
 ) -> Image.Image:
     """Single entry point used by the app, the simulator and tests."""

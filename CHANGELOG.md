@@ -4,6 +4,9 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Changed — 2026-12-11 (radius)
+- Default tracking radius 15 mi (was 5; D-029, Scott). Idle-clock golden image updated.
+
 ### Changed — 2026-12-11 (routes)
 - Second route source: adsb.lol route lookup when ADSBDB has none (D-028), cached and capped at
   150 lookups a day.

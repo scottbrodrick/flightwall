@@ -54,7 +54,7 @@ class LocationConfig:
 
 @dataclass(frozen=True)
 class TrackingConfig:
-    radius_miles: float = 5.0
+    radius_miles: float = 15.0                # D-029 (Scott)
     min_altitude_ft: int = 0
     max_altitude_ft: int = 45000
     include_ground: bool = False

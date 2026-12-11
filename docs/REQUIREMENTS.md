@@ -8,7 +8,7 @@ Priority: M = must for v1.0, S = should for v1.0, L = later (architecture must a
 | ID | Requirement | Pri |
 |---|---|---|
 | F-01 | Show the closest eligible aircraft to a configurable home lat/lon (default Naperville, IL) | M |
-| F-02 | Configurable tracking radius, default 5 miles | M |
+| F-02 | Configurable tracking radius, default 15 miles (was 5; changed by Scott 2026-12-11, D-029) | M |
 | F-03 | Configurable altitude limits and aircraft category filters (commercial, private/GA, military, helicopter…) | M |
 | F-04 | Ignore stale positions (configurable, default 30 s) | M |
 | F-05 | Hysteresis/dwell so similarly distant aircraft don't flip-flop | M |

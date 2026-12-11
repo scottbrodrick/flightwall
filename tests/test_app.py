@@ -179,7 +179,7 @@ def test_brightness_without_dimming():
 
 def test_config_example_and_local(tmp_path):
     ex = load_config(Path(__file__).parents[1] / "config" / "flightwall.example.toml")
-    assert ex.is_placeholder_location and ex.tracking.commercial_only and ex.tracking.radius_miles == 5
+    assert ex.is_placeholder_location and ex.tracking.commercial_only and ex.tracking.radius_miles == 15
     assert ex.providers.position == "adsb_fi" and ex.providers.position_fallback == "adsb_lol" and "EJA" in ex.tracking.exclude_operators
     local = tmp_path / "flightwall.toml"
     local.write_text('[location]\nlatitude = 41.70\nlongitude = -88.20\n[tracking]\ncategories = ["a3"]\n')
