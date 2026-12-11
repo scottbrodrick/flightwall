@@ -24,6 +24,7 @@ class Metadata:
     airline: Airline | None = None
     route: Route | None = None
     route_coords: tuple[tuple[float, float] | None, tuple[float, float] | None] = (None, None)
+    route_source: str | None = None
 
 
 def _s(v) -> str | None:
@@ -68,7 +69,7 @@ def parse(data) -> Metadata:
         d, dc = _airport(fr.get("destination"))
         if o or d:
             route, coords = Route(o, d), (oc, dc)
-    return Metadata(info, airline, route, coords)
+    return Metadata(info, airline, route, coords, "adsbdb" if route else None)
 
 
 class AdsbdbClient:

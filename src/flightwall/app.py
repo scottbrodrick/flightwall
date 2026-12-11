@@ -16,7 +16,9 @@ from .logos import logo_index
 from .models import AircraftInfo, Airline, DisplayState
 from .providers import AccessDenied, ProviderError, RateLimited
 from .providers.metadata.adsbdb import Metadata
-from .selection import Candidate, Selector, candidates, checked_route
+from dataclasses import replace
+
+from .selection import Candidate, Selector, candidates, route_verdict
 from .status import classify_phase
 
 log = logging.getLogger("flightwall")
@@ -45,6 +47,20 @@ def airline_from_callsign(callsign: str | None) -> Airline | None:
     return None
 
 
+def with_second_route(md: Metadata | None, c: Candidate, routes) -> Metadata | None:
+    """If ADSBDB had no complete route, ask the second source (adsb.lol). Errors are not fatal."""
+    md = md or Metadata()
+    r = md.route
+    if routes is None or (r and r.origin and r.destination):
+        return md
+    try:
+        route, coords = routes.lookup(c.aircraft.callsign)
+    except ProviderError as e:
+        log.warning("route lookup for %s failed: %s", c.aircraft.callsign, e)
+        return md
+    return replace(md, route=route, route_coords=coords, route_source="adsb.lol") if route else md
+
+
 def build_state(c: Candidate, md: Metadata | None) -> DisplayState:
     """Combine position + metadata. Nothing is guessed: each field comes from a named source."""
     a = c.aircraft
@@ -56,6 +72,7 @@ def build_state(c: Candidate, md: Metadata | None) -> DisplayState:
         info = AircraftInfo(info.manufacturer, info.model, info.registration, _tidy(a.operator))
     airline = md.airline if md.airline and md.airline.name else None
     airline = airline or airline_from_callsign(a.callsign)
+    route, _ = route_verdict(a, md.route, md.route_coords)
     return DisplayState(
         aircraft=a,
         distance_mi=c.distance_mi,
@@ -63,7 +80,7 @@ def build_state(c: Candidate, md: Metadata | None) -> DisplayState:
         phase=classify_phase(a.altitude_ft, a.vertical_rate_fpm, a.on_ground),
         info=info,
         airline=airline,
-        route=checked_route(a, md.route, md.route_coords),
+        route=route,
     )
 
 
@@ -77,8 +94,9 @@ class Status:
 
 
 class Tracker:
-    def __init__(self, cfg: Config, primary, fallback=None, metadata=None, clock=time.monotonic):
+    def __init__(self, cfg: Config, primary, fallback=None, metadata=None, clock=time.monotonic, routes=None):
         self.cfg = cfg
+        self.routes = routes
         self.primary, self.fallback, self.metadata = primary, fallback, metadata
         self.clock = clock
         self.selector = Selector(cfg.tracking)
@@ -89,6 +107,7 @@ class Tracker:
         self._next_poll = 0.0
         self._md_retry: dict[str, float] = {}
         self._served_by = primary
+        self._md: Metadata | None = None
         self.state: DisplayState | None = None
         self.started = clock()
 
@@ -131,17 +150,15 @@ class Tracker:
         raise last or ProviderError("no provider")
 
     def _lookup(self, c: Candidate, now: float) -> Metadata | None:
-        if self.metadata is None:
-            return None
         hex_ = c.aircraft.hex
-        if self._md_retry.get(hex_, 0) > now:
-            return None
-        try:
-            return self.metadata.lookup(hex_, c.aircraft.callsign)
-        except ProviderError as e:
-            log.warning("metadata for %s failed: %s", hex_, e)
-            self._md_retry[hex_] = now + METADATA_RETRY_S
-            return None
+        md = None
+        if self.metadata is not None and self._md_retry.get(hex_, 0) <= now:
+            try:
+                md = self.metadata.lookup(hex_, c.aircraft.callsign)
+            except ProviderError as e:
+                log.warning("metadata for %s failed: %s", hex_, e)
+                self._md_retry[hex_] = now + METADATA_RETRY_S
+        return with_second_route(md, c, self.routes)
 
     # -- main step ---------------------------------------------------------------------------
     def due(self) -> bool:
@@ -173,11 +190,15 @@ class Tracker:
         self.status.seen, self.status.in_range = len(aircraft), len(cands)
         chosen = self.selector.choose(cands, now)
         prev = self.state.aircraft.hex if self.state else None
-        self.state = build_state(chosen, self._lookup(chosen, now)) if chosen else None
-        if self.state and self.state.aircraft.hex != prev:
-            s = self.state
-            log.info("showing %s (%s) %.1f mi, route %s", s.ident or s.aircraft.hex, s.aircraft.hex,
-                     s.distance_mi, "yes" if s.route else "no")
+        new = chosen is not None and chosen.aircraft.hex != prev
+        self._md = self._lookup(chosen, now) if chosen else None     # clients cache, so this is cheap
+        self.state = build_state(chosen, self._md) if chosen else None
+        if new:
+            s, md = self.state, self._md or Metadata()
+            _, why = route_verdict(s.aircraft, md.route, md.route_coords)
+            src = f" ({md.route_source})" if md.route_source else ""
+            log.info("showing %s (%s) %.1f mi, route %s%s", s.ident or s.aircraft.hex, s.aircraft.hex,
+                     s.distance_mi, why, src)
         elif not self.state and prev:
             log.info("no aircraft in range")
         return self.state

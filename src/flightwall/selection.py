@@ -21,10 +21,12 @@ from .models import Aircraft, Route
 # (aircraft->origin + aircraft->destination) <= ROUTE_DETOUR_FACTOR * (origin->destination) + slack.
 ROUTE_DETOUR_FACTOR = 1.25
 ROUTE_DETOUR_SLACK_MI = 50.0
-# Direction check: a route is reversed/wrong if the aircraft is flying back toward the origin
-# (track within 45 deg of the bearing to it, more than 10 mi out) and away from the destination.
-TOWARD_ORIGIN_DEG = 45.0
-AWAY_FROM_DEST_DEG = 90.0
+# Direction check: hide only clearly reversed routes. Around ORD/MDW aircraft are vectored, so the
+# track often points nowhere near either airport; only hide when the aircraft is flying almost
+# straight at the origin (within 30 deg, more than 10 mi out) AND almost directly away from the
+# destination (more than 120 deg off).
+TOWARD_ORIGIN_DEG = 30.0
+AWAY_FROM_DEST_DEG = 120.0
 ORIGIN_NEAR_MI = 10.0
 
 
@@ -110,26 +112,38 @@ class Selector:
         return best
 
 
-def route_is_plausible(aircraft: Aircraft, origin: tuple[float, float] | None,
-                       destination: tuple[float, float] | None) -> bool:
-    """D-010 sanity check. Unknown airport coordinates -> cannot check -> not plausible."""
+def route_problem(aircraft: Aircraft, origin: tuple[float, float] | None,
+                  destination: tuple[float, float] | None) -> str | None:
+    """D-010 sanity check. None = plausible, otherwise a short reason."""
     if origin is None or destination is None:
-        return False
+        return "no airport coordinates"
     od = haversine_miles(*origin, *destination)
     to_o = haversine_miles(aircraft.lat, aircraft.lon, *origin)
     via = to_o + haversine_miles(aircraft.lat, aircraft.lon, *destination)
     if via > ROUTE_DETOUR_FACTOR * od + ROUTE_DETOUR_SLACK_MI:
-        return False
+        return f"off the route ({via - od:.0f} mi detour)"
     t = aircraft.track_deg
     if t is not None and not aircraft.on_ground and to_o > ORIGIN_NEAR_MI:
-        toward_origin = _angle(t, initial_bearing_deg(aircraft.lat, aircraft.lon, *origin)) <= TOWARD_ORIGIN_DEG
-        away_from_dest = _angle(t, initial_bearing_deg(aircraft.lat, aircraft.lon, *destination)) > AWAY_FROM_DEST_DEG
-        if toward_origin and away_from_dest:
-            return False
-    return True
+        b_o = initial_bearing_deg(aircraft.lat, aircraft.lon, *origin)
+        b_d = initial_bearing_deg(aircraft.lat, aircraft.lon, *destination)
+        if _angle(t, b_o) <= TOWARD_ORIGIN_DEG and _angle(t, b_d) > AWAY_FROM_DEST_DEG:
+            return "flying back toward the origin (route reversed?)"
+    return None
+
+
+def route_is_plausible(aircraft: Aircraft, origin, destination) -> bool:
+    return route_problem(aircraft, origin, destination) is None
+
+
+def route_verdict(aircraft: Aircraft, route: Route | None, coords) -> tuple[Route | None, str]:
+    """(route to show or None, reason). Reasons are for logs and `list`, never shown on the panel."""
+    if route is None or (route.origin is None and route.destination is None):
+        return None, "no route in the databases"
+    if route.origin is None or route.destination is None:
+        return None, "route incomplete"
+    problem = route_problem(aircraft, *coords)
+    return (None, f"hidden: {problem}") if problem else (route, "shown")
 
 
 def checked_route(aircraft: Aircraft, route: Route | None, coords) -> Route | None:
-    if route is None or route.origin is None or route.destination is None:
-        return None
-    return route if route_is_plausible(aircraft, *coords) else None
+    return route_verdict(aircraft, route, coords)[0]
