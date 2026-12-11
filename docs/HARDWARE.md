@@ -106,7 +106,7 @@ measurements (DECISION per requirements §10).
 | High-endurance microSD, 32 GB | SanDisk High Endurance or Samsung PRO Endurance, 32 GB | Built for continuous writes | PROPOSED |
 | Bench 5 V supply for panels | **Mean Well LRS-75-5** (5 V, 14 A, enclosed, UL-recognized, adjustable output — verify on datasheet before ordering). Becomes the final supply if measurements allow. | Covers the 12 A three-panel worst case on the bench; final build with the Pi on the same supply needs the check in §5 | PROPOSED — see §7 |
 | AC cord for the PSU bench setup | 18 AWG 3-conductor grounded cord with ring/fork terminals, or have it wired by a qualified person | Mains — see WIRING.md safety notes | PROPOSED |
-| 5 V distribution | 2 × small bus bars or a fused DC distribution block (blade fuses), 14 AWG feed, 18 AWG branches | One branch per panel (three), plus a fourth if the Pi is fed from it later | PROPOSED |
+| 5 V distribution | Wago 221 lever-nut junctions (one + and one −, ≥ 4 ports each) with an inline blade-fuse holder per panel branch; 14 AWG feed, 18 AWG branches | One fused branch per panel (three), plus a fourth (5 A) if the Pi is fed from it later | **IN USE** on the bench (Scott, 2026-12-11) — replaces the earlier fuse-block suggestion |
 | Blade fuses | 7.5 A per panel branch, 5 A for the Pi branch | Wire protection | PROPOSED |
 | Inexpensive DC clamp meter or inline USB-C / DC watt meter | e.g. a 5 V-capable DC clamp meter | Phase 3 power measurements | PROPOSED |
 | GPIO stacking header or short standoffs (M2.5) | To support bonnet over the Pi | Mechanical support while plugging cables | PROPOSED |

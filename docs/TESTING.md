@@ -35,11 +35,24 @@ Results are recorded with date, who performed it, and measurements.
   - [x] **PASSED 2026-12-09 16:37 CST (Scott): 16 passed, 0 warnings, 0 failed.** Pi 4 Model B Rev 1.5, Debian 13 (trixie) Raspberry Pi OS Lite 64-bit, kernel 6.18.65+rpt-rpi-v8, 1844 MB RAM (1652 MB available), 512 GB temporary card (469 GB root), Wi-Fi signal -24 dBm, SoC 49.1 °C idle without fan, `get_throttled=0x0`, rgbmatrix at faa35bb, pytest 23 passed. First install attempt failed on missing Pillow headers; fixed by D-020 (PR #4).
 
 ### Phase 3 — display
+
+**2026-12-11 (reported by Scott):** all three panels light with the library demo
+(`demo -D4 --led-rows=64 --led-cols=64 --led-parallel=3 --led-gpio-mapping=regular --led-slowdown-gpio=4`);
+no `--led-panel-type` needed. Cabling: port 1 = center, port 2 = left, port 3 = right (D-024).
+
+Panel test command (on the Pi, from `~/flightwall`):
+
+| Command | Expected |
+|---|---|
+| `sudo .venv/bin/python -m flightwall.display.panel_test ids` | Left to right: red **L** "PORT 2", green **C** "PORT 1", blue **R** "PORT 3"; colored border around each whole panel, letters upright |
+| `sudo .venv/bin/python -m flightwall.display.panel_test frame` | Layout A sample (UA1544 ORD → LAX), text continuous across both seams |
+| `sudo .venv/bin/python -m flightwall.display.panel_test samples` | Cycles all sample flights and the idle clock every 6 s |
+
 - [ ] Inspect each panel: chips, connector labels, physical damage. Photograph back.
 - [ ] Bonnet E-line switch set; bonnet seated on standoffs.
 - [ ] Panel 1 alone on Port 1: demo runs, full 64×64, no ghosting or missing rows.
 - [ ] Repeat for each panel on each port (catches a bad panel or cable).
-- [ ] All three panels in parallel (ports 1, 2, 3): correct order left→center→right, orientation upright.
+- [ ] All three panels in parallel (ports 1, 2, 3): correct order left→center→right, orientation upright. (Lighting OK 2026-12-11; order/orientation check = `panel_test ids`.)
 - [ ] Color check: pure R, G, B, white, amber, light blue; gray ramp for gamma.
 - [ ] Refresh: library-reported refresh ≥ 200 Hz target; no visible flicker by eye and on phone camera.
 - [ ] Brightness range: readable at 10 %, comfortable at intended daytime level.
