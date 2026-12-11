@@ -5,7 +5,8 @@ import pytest
 
 from flightwall.config import TrackingConfig
 from flightwall.models import Aircraft, Airport, Route
-from flightwall.selection import Selector, candidates, checked_route, is_commercial, route_is_plausible
+from flightwall.selection import (Selector, candidates, checked_route, is_commercial, route_is_plausible,
+                                  route_verdict)
 
 HOME = (41.7508, -88.1535)
 MI_LAT = 1 / 69.05     # degrees latitude per statute mile
@@ -107,3 +108,20 @@ def test_route_direction_check():
     assert route_is_plausible(no_track, ORD, AUS)          # cannot tell direction: distance check only
     near_ord = Aircraft("a", ORD[0] - 0.05, ORD[1] - 0.05, track_deg=45)   # departure turning near origin
     assert route_is_plausible(near_ord, ORD, AUS)
+
+
+def test_vectored_traffic_keeps_route():
+    sw_of_home = (HOME[0] - 0.04, HOME[1] - 0.05)
+    # Arrival AUS->ORD on a westbound downwind, or a departure ORD->AUS heading east before turning:
+    assert route_is_plausible(Aircraft("a", *sw_of_home, track_deg=270), AUS, ORD)
+    assert route_is_plausible(Aircraft("a", *sw_of_home, track_deg=90), ORD, AUS)
+    assert route_is_plausible(Aircraft("a", *sw_of_home, track_deg=4), ORD, AUS)    # 36 deg off ORD: kept
+
+
+def test_route_verdict_reasons():
+    a = Aircraft("a", *HOME)
+    assert route_verdict(a, None, (None, None))[1] == "no route in the databases"
+    assert route_verdict(a, Route(Airport("ORD"), None), (ORD, None))[1] == "route incomplete"
+    assert route_verdict(a, Route(Airport("ORD"), Airport("LAX")), (None, LAX))[1] == "hidden: no airport coordinates"
+    assert route_verdict(a, Route(Airport("LAX"), Airport("SEA")), (LAX, (47.45, -122.31)))[1].startswith("hidden: off the route")
+    assert route_verdict(a, Route(Airport("ORD"), Airport("LAX")), (ORD, LAX))[1] == "shown"

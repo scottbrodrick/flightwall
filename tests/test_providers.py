@@ -20,6 +20,7 @@ def load(name):
 class FakeResponse:
     def __init__(self, status=200, data=None, headers=None):
         self.status_code, self._data, self.headers = status, data, headers or {}
+        self.content = b"" if data is None else b"x"
 
     def json(self):
         if isinstance(self._data, Exception):
@@ -166,3 +167,35 @@ def test_adsbdb_errors_raise():
         AdsbdbClient(session=FakeSession(FakeResponse(429))).lookup("a1", "X")
     with pytest.raises(ProviderError):
         AdsbdbClient(session=FakeSession(FakeResponse(500))).lookup("a1", "X")
+
+
+LOL_ROUTE = {"callsign": "SKW5432", "airport_codes": "KORD-KMSN", "plausible": True, "_airports": [
+    {"iata": "ORD", "icao": "KORD", "location": "Chicago", "lat": 41.9786, "lon": -87.9048},
+    {"iata": "MSN", "icao": "KMSN", "location": "Madison", "lat": 43.1399, "lon": -89.3375}]}
+
+
+def test_adsblol_route_parse():
+    from flightwall.providers.metadata.adsblol_routes import parse
+
+    route, coords = parse(LOL_ROUTE)
+    assert route.origin.iata == "ORD" and route.destination.city == "Madison" and coords[1] == (43.1399, -89.3375)
+    assert parse([LOL_ROUTE])[0].destination.iata == "MSN"
+    assert parse(dict(LOL_ROUTE, plausible=False))[0] is None
+    assert parse({"_airports": [LOL_ROUTE["_airports"][0]]})[0] is None
+    assert parse(None)[0] is None and parse([])[0] is None
+
+
+def test_adsblol_route_client_cache_cap_and_errors():
+    from flightwall.providers.metadata.adsblol_routes import AdsblolRouteClient
+
+    s = FakeSession(FakeResponse(data=LOL_ROUTE), FakeResponse(404), FakeResponse(201))
+    c = AdsblolRouteClient(session=s, daily_cap=3)
+    assert c.lookup("skw5432 ")[0].destination.iata == "MSN"
+    assert c.lookup("SKW5432")[0] is not None and len(s.calls) == 1
+    assert s.calls[0][0] == "https://api.adsb.lol/api/0/route/SKW5432"
+    assert c.lookup("AAL1")[0] is None and c.lookup("AAL1")[0] is None and len(s.calls) == 2
+    assert c.lookup("DAL2")[0] is None and len(s.calls) == 3       # empty 201
+    assert c.lookup("UAL3")[0] is None and len(s.calls) == 3       # daily cap reached: no request
+    assert c.lookup(None)[0] is None
+    with pytest.raises(RateLimited):
+        AdsblolRouteClient(session=FakeSession(FakeResponse(429))).lookup("X1")

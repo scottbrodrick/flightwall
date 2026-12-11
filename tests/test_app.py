@@ -44,6 +44,17 @@ class FakeMetadata:
         return self.md
 
 
+class FakeRoutes:
+    def __init__(self, result=(None, (None, None)), error=None):
+        self.result, self.error, self.calls = result, error, 0
+
+    def lookup(self, callsign):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return self.result
+
+
 class Clock:
     t = 1000.0
 
@@ -201,6 +212,7 @@ def test_cli_run_once_png(monkeypatch, tmp_path):
 
     monkeypatch.setattr(cli, "make_provider", lambda name, timeout: FakeProvider(name, [[UAL]]))
     monkeypatch.setattr(cli, "AdsbdbClient", lambda timeout: FakeMetadata(Metadata()))
+    monkeypatch.setattr(cli, "AdsblolRouteClient", lambda timeout: FakeRoutes())
     png = tmp_path / "live.png"
     assert cli.main(["--config", EXAMPLE, "run", "--once", "--png", str(png)]) == 0
     assert png.exists()
@@ -230,3 +242,31 @@ def test_set_home_creates_and_updates_local_config(tmp_path, capsys):
     assert load_config(path).location.latitude == 41.8
     assert "never uploaded" in capsys.readouterr().out
     assert cli.main(["--config", str(path), "set-home", "nonsense"]) == 2
+
+
+def test_second_route_source_fills_gap_only():
+    c = Candidate(UAL, 0.7, 10)
+    lol = FakeRoutes((Route(Airport("ORD", "KORD", "Chicago"), Airport("LAX", "KLAX", "Los Angeles")), (ORD, LAX)))
+    md = app.with_second_route(Metadata(), c, lol)
+    assert md.route_source == "adsb.lol" and app.build_state(c, md).route.destination.iata == "LAX"
+    full = Metadata(route=Route(Airport("ORD"), Airport("DEN")), route_coords=(ORD, (39.86, -104.67)), route_source="adsbdb")
+    assert app.with_second_route(full, c, lol) is full and lol.calls == 1
+    assert app.with_second_route(None, c, FakeRoutes(error=ProviderError("x"))).route is None
+    assert app.with_second_route(None, c, None) == Metadata()
+
+
+def test_tracker_uses_second_route_source():
+    lol = FakeRoutes((Route(Airport("ORD"), Airport("LAX")), (ORD, LAX)))
+    clock = Clock()
+    t = app.Tracker(Config(), FakeProvider("p", [[UAL]]), None, FakeMetadata(Metadata()), clock=clock, routes=lol)
+    assert t.poll().route.destination.iata == "LAX"
+
+
+def test_cli_list_shows_route_reasons(monkeypatch, capsys):
+    from flightwall import __main__ as cli
+
+    monkeypatch.setattr(cli, "make_provider", lambda name, timeout: FakeProvider(name, [[UAL]]))
+    monkeypatch.setattr(cli, "AdsbdbClient", lambda timeout: FakeMetadata(Metadata()))
+    monkeypatch.setattr(cli, "AdsblolRouteClient", lambda timeout: FakeRoutes())
+    assert cli.main(["--config", EXAMPLE, "list"]) == 0
+    assert "no route in the databases" in capsys.readouterr().out

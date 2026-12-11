@@ -4,6 +4,12 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Changed — 2026-12-11 (routes)
+- Second route source: adsb.lol route lookup when ADSBDB has none (D-028), cached and capped at
+  150 lookups a day.
+- Route direction check loosened (30° / 120°) so vectored ORD/MDW traffic keeps its route.
+- `list` prints every in-range flight's route and why it is shown or hidden; the live log too.
+
 ### Fixed — 2026-12-11 (first live run)
 - Route sanity check (D-010) now also checks direction: a database route is hidden when the aircraft
   is flying back toward the origin and away from the destination (Scott's first live run showed

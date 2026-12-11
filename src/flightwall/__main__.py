@@ -23,11 +23,12 @@ from . import app
 from .config import REPO, Config, LocationConfig, load_config
 from .geo import compass_point, miles_to_nm
 from .providers import ProviderError
+from .providers.metadata.adsblol_routes import AdsblolRouteClient
 from .providers.metadata.adsbdb import AdsbdbClient
 from .providers.positions import make_provider
 from .render import render_frame
 from .render.layouts import aircraft_label, operator_label, stats_fields
-from .selection import candidates
+from .selection import candidates, route_verdict
 
 
 def _location_line(cfg: Config) -> str:
@@ -126,10 +127,27 @@ def cmd_list(cfg: Config, args) -> int:
         return 0
     md = None
     if not args.no_metadata:
-        try:
-            md = AdsbdbClient(cfg.providers.request_timeout_seconds).lookup(best[0].aircraft.hex, best[0].aircraft.callsign)
-        except ProviderError as e:
-            print(f"\n(metadata lookup failed: {e})")
+        timeout = cfg.providers.request_timeout_seconds
+        adsbdb, routes = AdsbdbClient(timeout), AdsblolRouteClient(timeout)
+        print("\nRoutes (databases: ADSBDB, then adsb.lol):")
+        for i, c in enumerate(best):
+            m = None
+            try:
+                m = adsbdb.lookup(c.aircraft.hex, c.aircraft.callsign)
+            except ProviderError as e:
+                print(f"  {c.aircraft.callsign:8} ADSBDB failed: {e}")
+            m = app.with_second_route(m, c, routes)
+            r = m.route
+            codes = "-"
+            if r:
+                codes = f"{(r.origin and (r.origin.iata or r.origin.icao)) or '?'} -> " \
+                        f"{(r.destination and (r.destination.iata or r.destination.icao)) or '?'}"
+            _, why = route_verdict(c.aircraft, r, m.route_coords)
+            src = f" [{m.route_source}]" if m.route_source else ""
+            trk = f"track {c.aircraft.track_deg:03.0f}" if c.aircraft.track_deg is not None else "track ?"
+            print(f"  {c.aircraft.callsign:8} {codes:12} {trk:9}  {why}{src}")
+            if i == 0:
+                md = m
     s = app.build_state(best[0], md)
     route = "hidden or unknown"
     if s.route:
@@ -154,7 +172,8 @@ def cmd_run(cfg: Config, args) -> int:
     primary = make_provider(p.position, p.request_timeout_seconds)
     fallback = make_provider(p.position_fallback, p.request_timeout_seconds) \
         if p.position_fallback and p.position_fallback != p.position else None
-    tracker = app.Tracker(cfg, primary, fallback, AdsbdbClient(p.request_timeout_seconds))
+    tracker = app.Tracker(cfg, primary, fallback, AdsbdbClient(p.request_timeout_seconds),
+                          routes=AdsblolRouteClient(p.request_timeout_seconds))
 
     panels = cfg.matrix.parallel
     # Warm up everything that reads files (fonts, logos, the requests library) before the matrix starts.

@@ -38,6 +38,21 @@ Your config was created before 2026-12-11 and still names airplanes.live. Switch
 sed -i 's/^position = "airplanes_live".*/position = "adsb_fi"/' config/flightwall.toml
 ```
 
+## Why a flight shows "ROUTE NOT AVAILABLE"
+
+Routes come from crowd-sourced callsign databases: ADSBDB first, then adsb.lol (D-028). A route
+is left off when neither database knows the callsign, or when it doesn't fit the aircraft
+(D-010): more than a 25 % + 50 mi detour, or flying straight back toward the origin and directly
+away from the destination. `list` prints the reason for every flight in range:
+
+```
+Routes (databases: ADSBDB, then adsb.lol):
+  UAL1544  ORD -> LAX   track 271  shown [adsbdb]
+  SKW5432  -            track 093  no route in the databases
+```
+
+The live log shows the same reason each time a new aircraft appears (`journalctl -u flightwall -f`).
+
 ## Everyday commands (on the Pi, in ~/flightwall)
 
 | Command | What it does |
