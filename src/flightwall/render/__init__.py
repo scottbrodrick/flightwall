@@ -24,12 +24,13 @@ def render_frame(
     theme: str = "airport_board",
     now: datetime | None = None,
     radius_mi: float = 5.0,
+    message: str | None = None,
 ) -> Image.Image:
     """Single entry point used by the app, the simulator and tests."""
     w, h = canvas_size(panels)
     t = get_theme(theme)
     if state is None:
-        return render_idle(now or datetime.now(), t, radius_mi, w, h)
+        return render_idle(now or datetime.now(), t, radius_mi, w, h, message=message)
     return render_standard(state, t, w, h)
 
 

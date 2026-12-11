@@ -24,11 +24,11 @@ flightwall/
 │   ├── models.py              Aircraft, AircraftInfo, Airline, Route, DisplayState  [implemented]
 │   ├── status.py              Climb / cruise / descent classification  [implemented + tested]
 │   ├── sim/                   Display simulator CLI + sample flights  [implemented + tested]
-│   ├── config.py              Load + validate TOML config
-│   ├── providers/positions/   Live position feeds (airplanes.live, adsb.lol, OpenSky)
-│   ├── providers/metadata/    Route / aircraft / airline lookups (ADSBDB, ...)
-│   ├── selection.py           Closest-eligible-aircraft logic with hysteresis
-│   ├── cache.py               TTL cache for static metadata (memory + SQLite)
+│   ├── config.py              Load + validate TOML config  [implemented + tested]
+│   ├── app.py, __main__.py    Live loop: python -m flightwall list|run|set-home  [implemented + tested]
+│   ├── providers/positions/   Live position feeds (airplanes.live, adsb.lol)  [implemented + tested]
+│   ├── providers/metadata/    Aircraft / airline / route lookups (ADSBDB, memory cache)  [implemented + tested]
+│   ├── selection.py           Commercial-only filter, closest aircraft, dwell + hysteresis  [implemented + tested]
 │   ├── render/                Pillow renderer: layouts, themes, bitmap fonts, icons  [first layout]
 │   ├── display/               Output sinks: LED matrix, simulator (PNG/HTML), null  [implemented]
 │   ├── logos/                 Airline logo lookup by ICAO code
@@ -48,7 +48,8 @@ git clone <repo-url> flightwall && cd flightwall
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
-cp config/flightwall.example.toml config/flightwall.toml   # then edit your coordinates
+python -m flightwall set-home "41.75, -88.15"   # your coordinates -> config/flightwall.toml (git-ignored)
+python -m flightwall list                       # aircraft near you right now
 ```
 
 ### Display simulator
@@ -70,6 +71,7 @@ one-time calibration against a credit card. Tick **raw frames** to see the 192×
 Sample flights live in `src/flightwall/sim/sample_flights.json` (invented data, clearly marked).
 
 Raspberry Pi setup: follow [docs/PI_SETUP.md](docs/PI_SETUP.md) (scripts in `tools/pi/`).
+Live flights on the panels: [docs/LIVE_DATA.md](docs/LIVE_DATA.md).
 
 ## Documents
 
@@ -79,6 +81,7 @@ Raspberry Pi setup: follow [docs/PI_SETUP.md](docs/PI_SETUP.md) (scripts in `too
 | [REQUIREMENTS](docs/REQUIREMENTS.md) | Functional and non-functional requirements |
 | [HARDWARE](docs/HARDWARE.md) | Inventory, compatibility, purchases |
 | [PI_SETUP](docs/PI_SETUP.md) | Step-by-step Raspberry Pi setup (Phase 2) |
+| [LIVE_DATA](docs/LIVE_DATA.md) | Home location, live run, background service (Phase 5) |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Software and hardware architecture |
 | [WIRING](docs/WIRING.md) | Wiring diagrams and electrical specs |
 | [DECISIONS](docs/DECISIONS.md) | Design decisions and rationale |

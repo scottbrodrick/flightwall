@@ -1,11 +1,13 @@
 # Project status
 
-Last updated: 2026-12-09 · Current phase: **3 — LED testing** (waiting for bench power parts; Phase 2 complete 2026-12-09)
+Last updated: 2026-12-11 · Current phase: **5 — live tracking** (Phase 3 display bring-up passed 2026-12-11; Phase 3 power/thermal measurements still open)
 
 ## Summary
 Foundation established: requirements captured, repository layout and architecture proposed, bonnet
-specs verified from Adafruit's guide, data providers evaluated, first module (`geo.py`) implemented
-with 23 passing tests. No hardware has been received or tested yet.
+specs verified from Adafruit's guide, data providers evaluated. Pi set up (Phase 2). Simulator,
+Layout A and airline logos done (Phase 4). All three panels show Layout A correctly on the bench
+(2026-12-11). Live data code (providers, selection, service) written and unit-tested; next is the
+first live run on the Pi.
 
 ## Completed
 - [x] Requirements reviewed and recorded (REQUIREMENTS.md)
@@ -15,10 +17,13 @@ with 23 passing tests. No hardware has been received or tested yet.
 - [x] Proposed architecture, repo layout, decisions log
 - [x] **Phase 2: Raspberry Pi set up** — check-pi.sh 16/16 PASS (2026-12-09, Scott; TESTING.md)
 - [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
-- [x] Phase 4 started: display simulator, shared renderer, first standard layout, idle clock — TESTED in the cloud dev environment (73 tests pass, 2026-12-09); not yet run on Scott's Mac or the panels
+- [x] Phase 4: display simulator, shared renderer, Layout A with divider (D-022), ~200 airline logos (D-023)
+- [x] **Phase 3 display bring-up:** all 3 panels light, port mapping (D-024), Layout A correct across both seams — PASSED 2026-12-11 (Scott, photo). Current/voltage/thermal measurements still open (TESTING.md)
+- [x] Phase 5 code: airplanes.live + adsb.lol fallback, ADSBDB metadata, commercial-only filter (D-025), closest-aircraft selection with dwell/hysteresis, route sanity check, `python -m flightwall list|run|set-home`, systemd service — TESTED in the cloud with synthetic data (2026-12-11); live run on the Pi pending
 
 ## Waiting on Scott
-- Tell us when the Phase 3 bench parts (PSU, distribution, fuses, meter) arrive.
+- Live data steps in LIVE_DATA.md (enter home location, first live run, install service).
+- Phase 3 measurements: current at 5 V (idle, flight screen, full white), voltage at far panel, temperatures.
 - When the High Endurance card arrives: repeat PI_SETUP.md on it (about an hour).
 - Purchase prices / delivery dates for the inventory.
 - Approve the remaining Phase 3 purchases (HARDWARE.md §6).
@@ -61,8 +66,8 @@ Only matrix-driver tuning, power, thermal and enclosure work truly needs the har
 - **Never** store API keys in the repo; `/etc/flightwall/secrets.env` on the Pi.
 
 ## Next step
-Phase 3 (light up the panels) once the bench power parts arrive. Meanwhile Phase 4: display simulator
-and data models on the Mac.
+First live run on the Pi (LIVE_DATA.md), then a 24 h run. In parallel: Phase 3 power and thermal
+measurements, then the web control panel (Phase 6).
 
 ## Risks
 | Risk | Impact | Mitigation |
