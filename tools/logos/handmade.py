@@ -102,7 +102,7 @@ def draw_ups_shield() -> Image.Image:
     """UPS brown shield with the gold bow sweeping across its top and gold 'ups' lettering."""
     S = 8                                    # supersampling factor
     W = SIZE * S
-    brown, gold = (150, 88, 32), (255, 181, 0)   # brighter than print brown, which vanishes on LEDs
+    brown, gold = (135, 78, 28), (255, 205, 0)   # brighter than print brown, which vanishes on LEDs
     l, r = 5 * S, 27 * S                     # shield sides
     # shield mask: domed top, straight sides, rounded point at the bottom
     shield = Image.new("L", (W, W), 0)
