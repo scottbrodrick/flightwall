@@ -38,18 +38,24 @@ def _airport(d: dict) -> tuple[Airport, tuple[float, float] | None]:
     return ap, ((lat, lon) if lat is not None and lon is not None else None)
 
 
-def parse(data) -> tuple[Route | None, tuple]:
+NONE = (None, (None, None), ())
+
+
+def parse(data) -> tuple[Route | None, tuple, tuple]:
+    """(Route first->last, its coords, all stops). Multi-leg flight numbers list 3+ airports
+    (e.g. PHX, ORD, MSN); the caller picks the leg (selection.choose_leg)."""
     if isinstance(data, list):                      # routeset-style list
         data = data[0] if data else None
     if not isinstance(data, dict):
-        return None, (None, None)
+        return NONE
     aps = [a for a in (data.get("_airports") or []) if isinstance(a, dict)]
     if len(aps) < 2 or data.get("plausible") is False:
-        return None, (None, None)
-    (o, oc), (d, dc) = _airport(aps[0]), _airport(aps[-1])
-    if not (o.iata or o.icao) or not (d.iata or d.icao):
-        return None, (None, None)
-    return Route(o, d), (oc, dc)
+        return NONE
+    stops = tuple(_airport(a) for a in aps)
+    if any(not (ap.iata or ap.icao) for ap, _ in stops):
+        return NONE
+    (o, oc), (d, dc) = stops[0], stops[-1]
+    return Route(o, d), (oc, dc), stops
 
 
 class AdsblolRouteClient:
@@ -77,10 +83,10 @@ class AdsblolRouteClient:
                 self._session.headers["x-api-key"] = key
         return self._session
 
-    def lookup(self, callsign: str | None) -> tuple[Route | None, tuple]:
+    def lookup(self, callsign: str | None) -> tuple[Route | None, tuple, tuple]:
         cs = (callsign or "").strip().upper()
         if not cs:
-            return None, (None, None)
+            return NONE
         now = self._clock()
         hit = self._cache.get(cs)
         if hit and hit[0] > now:
@@ -88,7 +94,7 @@ class AdsblolRouteClient:
         if now - self._day_start >= 86400:
             self._day_start, self._used = now, 0
         if self._used >= self.daily_cap:
-            return None, (None, None)            # budget spent: no lookup, not cached
+            return NONE                          # budget spent: no lookup, not cached
         self._used += 1
         self.requests_made += 1
         import requests
@@ -100,12 +106,12 @@ class AdsblolRouteClient:
         if r.status_code == 429:
             raise RateLimited()
         if r.status_code in (404, 204) or (r.status_code in (200, 201) and not r.content):
-            result = (None, (None, None))
+            result = NONE
         elif r.status_code in (200, 201):
             try:
                 result = parse(r.json())
             except ValueError:
-                result = (None, (None, None))
+                result = NONE
         else:
             raise ProviderError(f"adsb.lol routes: HTTP {r.status_code}")
         self._cache[cs] = (now + (TTL_HIT if result[0] else TTL_MISS), result)

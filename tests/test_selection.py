@@ -6,7 +6,7 @@ import pytest
 from flightwall.config import TrackingConfig
 from flightwall.models import Aircraft, Airport, Route
 from flightwall.selection import (Selector, candidates, checked_route, is_commercial, route_is_plausible,
-                                  route_verdict)
+                                  route_verdict, choose_leg)
 
 HOME = (41.7508, -88.1535)
 MI_LAT = 1 / 69.05     # degrees latitude per statute mile
@@ -126,3 +126,34 @@ def test_route_verdict_reasons():
     assert route_verdict(a, Route(Airport("ORD"), Airport("LAX")), (None, LAX))[1] == "hidden: no airport coordinates"
     assert route_verdict(a, Route(Airport("LAX"), Airport("SEA")), (LAX, (47.45, -122.31)))[1].startswith("hidden: off the route")
     assert route_verdict(a, Route(Airport("ORD"), Airport("LAX")), (ORD, LAX))[1] == "shown"
+
+
+PHX, MSN = (33.4343, -112.0116), (43.1399, -89.3375)
+STOPS = ((Airport("PHX"), PHX), (Airport("ORD"), ORD), (Airport("MSN"), MSN))
+NEAR = (HOME[0] - 0.04, HOME[1] - 0.05)      # ~20 mi SW of O'Hare
+
+
+@pytest.mark.parametrize("kw,expected", [
+    (dict(altitude_ft=10000, vertical_rate_fpm=-1200, track_deg=40), ("PHX", "ORD")),     # arriving ORD
+    (dict(altitude_ft=10000, vertical_rate_fpm=2000, track_deg=330), ("ORD", "MSN")),     # departing ORD
+    (dict(altitude_ft=10000, vertical_rate_fpm=0, track_deg=45), ("PHX", "ORD")),         # level, heading at ORD
+    (dict(altitude_ft=10000, vertical_rate_fpm=0, track_deg=220), ("ORD", "MSN")),        # level, heading away
+])
+def test_multi_leg_picks_the_right_leg(kw, expected):
+    route, why = route_verdict(Aircraft("a", *NEAR, **kw), None, (None, None), STOPS)
+    assert (route.origin.iata, route.destination.iata) == expected and "of PHX-ORD-MSN" in why
+
+
+def test_multi_leg_hides_when_unsure():
+    a = Aircraft("a", *NEAR, altitude_ft=10000)                       # no climb rate, no track
+    route, why = route_verdict(a, None, (None, None), STOPS)
+    assert route is None and "can't tell which leg" in why
+    sideways = Aircraft("a", *NEAR, vertical_rate_fpm=0, track_deg=130)   # ~90 deg off ORD
+    assert route_verdict(sideways, None, (None, None), STOPS)[0] is None
+
+
+def test_multi_leg_only_one_leg_fits():
+    over_az = Aircraft("a", 35.0, -108.0, track_deg=60)               # between PHX and ORD, far from MSN leg
+    assert choose_leg(over_az, list(STOPS)) == (0, "only leg that fits")
+    lost = Aircraft("a", 25.0, -80.0)
+    assert choose_leg(lost, list(STOPS))[0] is None

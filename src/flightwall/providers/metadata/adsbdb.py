@@ -25,6 +25,7 @@ class Metadata:
     route: Route | None = None
     route_coords: tuple[tuple[float, float] | None, tuple[float, float] | None] = (None, None)
     route_source: str | None = None
+    route_stops: tuple = ()                   # all airports, in order, for multi-leg flight numbers
 
 
 def _s(v) -> str | None:
@@ -67,8 +68,12 @@ def parse(data) -> Metadata:
             airline = Airline(icao=_s(al.get("icao")), iata=_s(al.get("iata")), name=_s(al.get("name")))
         o, oc = _airport(fr.get("origin"))
         d, dc = _airport(fr.get("destination"))
+        m, mc = _airport(fr.get("midpoint"))        # present for some multi-leg flight numbers
         if o or d:
             route, coords = Route(o, d), (oc, dc)
+            if m and o and d:
+                stops = ((o, oc), (m, mc), (d, dc))
+                return Metadata(info, airline, route, coords, "adsbdb", stops)
     return Metadata(info, airline, route, coords, "adsbdb" if route else None)
 
 
