@@ -82,3 +82,71 @@ def test_null_display_keeps_last_frame():
     f = _two_color_frame()
     d.show(f)
     assert d.last.size == f.size
+
+
+def test_retile_with_scotts_port_order():
+    # port 1 -> center, port 2 -> left, port 3 -> right
+    out = retile_for_parallel(_two_color_frame(3), port_panels=[2, 1, 3])
+    assert out.getpixel((0, 0)) == (20, 0, 0)       # port 1 rows show the center panel
+    assert out.getpixel((0, 64)) == (10, 0, 0)      # port 2 rows show the left panel
+    assert out.getpixel((0, 128)) == (30, 0, 0)     # port 3 rows show the right panel
+
+
+def test_retile_rejects_bad_port_order():
+    with pytest.raises(ValueError):
+        retile_for_parallel(_two_color_frame(3), port_panels=[1, 1, 3])
+
+
+def test_port_for_panel():
+    from flightwall.display.matrix import port_for_panel
+    assert [port_for_panel(p, [2, 1, 3]) for p in (1, 2, 3)] == [2, 1, 3]
+
+
+def test_config_loads_example_port_order(tmp_path):
+    from flightwall.config import REPO, load_config
+    cfg = load_config(REPO / "config" / "flightwall.example.toml")
+    assert cfg.matrix.parallel == 3 and cfg.matrix.port_panels == (2, 1, 3)
+    assert cfg.matrix.gpio_slowdown == 4
+    bad = tmp_path / "bad.toml"
+    bad.write_text("[matrix]\nparallel = 3\nport_panels = [1, 2]\n")
+    with pytest.raises(ValueError):
+        load_config(bad)
+
+
+def test_panel_test_runs_with_fake_matrix(monkeypatch, capsys):
+    """Exercise the on-Pi test command end to end with a stand-in for the rgbmatrix module."""
+    import sys
+    import types
+
+    shown = []
+
+    class FakeCanvas:
+        def SetImage(self, img):
+            shown.append(img.copy())
+
+    class FakeMatrix:
+        def __init__(self, options):
+            self.options = options
+            self.brightness = options.brightness
+
+        def CreateFrameCanvas(self):
+            return FakeCanvas()
+
+        def SwapOnVSync(self, c):
+            return c
+
+        def Clear(self):
+            pass
+
+    class FakeOptions:
+        pass
+
+    monkeypatch.setitem(sys.modules, "rgbmatrix", types.SimpleNamespace(RGBMatrix=FakeMatrix, RGBMatrixOptions=FakeOptions))
+    from flightwall.display import panel_test
+
+    panel_test.main(["ids", "--seconds", "0.2"])
+    assert shown and shown[-1].size == (64, 192)
+    panel_test.main(["frame", "--seconds", "0.2", "--sample", "united_climb"])
+    assert shown[-1].size == (64, 192)
+    out = capsys.readouterr().out
+    assert "port_panels=[2, 1, 3]" in out

@@ -4,6 +4,13 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — 2026-12-11 (first output on the real panels)
+- `[matrix] port_panels` (D-024): configurable bonnet-port → panel mapping, default port 1 = center,
+  2 = left, 3 = right; `MatrixDisplay` re-tiles the 192×64 frame accordingly.
+- `flightwall.config`: TOML loader for the matrix settings.
+- On-Pi test command `python -m flightwall.display.panel_test` (`ids`, `frame`, `samples`).
+- WIRING.md: 3-panel bench wiring with inline blade fuses and Wago junctions; TESTING.md: bench result.
+
 ### Added — 2026-12-11 (airline logos)
 - ~200 airline logos (32×32, LED-ready) in `assets/logos/`, built by `tools/logos/build_logos.py`
   from Soaring Symbols SVG icons, with per-airline tuning for carriers common over Naperville and

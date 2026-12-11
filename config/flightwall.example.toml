@@ -39,18 +39,23 @@ idle_mode = "clock"             # clock | clock_weather | last_aircraft | expand
 idle_message = ""
 
 [matrix]
-# Validated in Phase 3; values below are starting points, not confirmed.
+# Phase 3 bench (2026-12-11): demo -D4 lit all 3 panels with these settings; no panel_type needed.
 rows = 64
 cols = 64
 chain_length = 1
 parallel = 3                    # number of panels, one per bonnet port (D-021)
+# Which panel each bonnet port drives (1 = leftmost), listed for port 1, port 2, port 3.
+# Scott's cabling: port 1 -> center, port 2 -> left, port 3 -> right. Check with:
+#   sudo .venv/bin/python -m flightwall.display.panel_test ids
+port_panels = [2, 1, 3]
 hardware_mapping = "regular"
-gpio_slowdown = 4
+gpio_slowdown = 4               # confirmed working on the Pi 4 bench rig
 pwm_bits = 11
 panel_type = ""                 # e.g. "FM6126A" if the panels need it
 row_address_type = 0
 multiplexing = 0
 limit_refresh_hz = 0
+drop_privileges = true          # library switches from root to "daemon" after start-up
 
 [web]
 host = "0.0.0.0"                # LAN only — never port-forward this
