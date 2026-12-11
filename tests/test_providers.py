@@ -4,10 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from flightwall.providers import ProviderError, RateLimited
+from flightwall.providers import AccessDenied, ProviderError, RateLimited
 from flightwall.providers.metadata.adsbdb import AdsbdbClient, parse
 from flightwall.providers.positions import make_provider
-from flightwall.providers.positions.readsb import ReadsbPointProvider, parse_aircraft, parse_response
+from flightwall.providers.positions.readsb import (ADSB_FI, ADSB_LOL, ReadsbPointProvider, parse_aircraft,
+                                                   parse_response)
 
 FIX = Path(__file__).parent / "fixtures" / "providers"
 
@@ -73,12 +74,24 @@ def test_parse_response_shape_errors():
 
 
 def test_provider_url_and_radius_clamp():
-    s = FakeSession(FakeResponse(data={"ac": []}), FakeResponse(data={"ac": []}))
-    p = ReadsbPointProvider("airplanes_live", "https://api.airplanes.live/v2/", timeout=3, session=s)
+    s = FakeSession(FakeResponse(data={"ac": []}), FakeResponse(data={"ac": []}), FakeResponse(data={"ac": []}))
+    p = ReadsbPointProvider("adsb_fi", ADSB_FI, timeout=3, session=s)
     p.fetch(41.75081, -88.15349, 5.3)
     p.fetch(41.7, -88.1, 900)
-    assert s.calls[0] == ("https://api.airplanes.live/v2/point/41.7508/-88.1535/6", None, 3)
-    assert s.calls[1][0].endswith("/250")
+    assert s.calls[0] == ("https://opendata.adsb.fi/api/v3/lat/41.7508/lon/-88.1535/dist/6", None, 3)
+    assert s.calls[1][0].endswith("/dist/250")
+    ReadsbPointProvider("adsb_lol", ADSB_LOL, session=s).fetch(41.7, -88.1, 5)
+    assert s.calls[2][0] == "https://api.adsb.lol/v2/point/41.7000/-88.1000/5"
+
+
+def test_aircraft_key_variant():
+    assert len(parse_response({"aircraft": [{"hex": "a1", "lat": 41, "lon": -88}]})) == 1
+
+
+def test_access_denied():
+    p = ReadsbPointProvider("airplanes_live", ADSB_FI, session=FakeSession(FakeResponse(403)))
+    with pytest.raises(AccessDenied):
+        p.fetch(41, -88, 5)
 
 
 def test_provider_errors():
@@ -95,8 +108,14 @@ def test_provider_errors():
             p.fetch(41, -88, 5)
 
 
-def test_make_provider():
-    assert make_provider("adsb_lol").base_url == "https://api.adsb.lol/v2"
+def test_make_provider(monkeypatch):
+    monkeypatch.delenv("ADSBLOL_API_KEY", raising=False)
+    lol = make_provider("adsb_lol")
+    assert lol.url_template == ADSB_LOL and lol.min_interval_s == 180 and lol.api_key is None
+    assert make_provider("adsb_fi").min_interval_s == 0
+    monkeypatch.setenv("ADSBLOL_API_KEY", "k123")
+    lol = make_provider("adsb_lol")
+    assert lol.min_interval_s == 90 and lol.session.headers["x-api-key"] == "k123"
     with pytest.raises(ValueError):
         make_provider("flightradar")
 

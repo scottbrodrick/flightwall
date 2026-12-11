@@ -90,11 +90,17 @@ def cmd_list(cfg: Config, args) -> int:
     print(_location_line(cfg))
     t = cfg.tracking
     nm = miles_to_nm(t.radius_miles) + 1
-    provider = make_provider(args.provider or cfg.providers.position, cfg.providers.request_timeout_seconds)
-    try:
-        aircraft = provider.fetch(cfg.location.latitude, cfg.location.longitude, nm)
-    except ProviderError as e:
-        print(f"ERROR: {provider.name}: {e}")
+    p = cfg.providers
+    names = [args.provider] if args.provider else [n for n in (p.position, p.position_fallback) if n]
+    aircraft = None
+    for name in dict.fromkeys(names):
+        provider = make_provider(name, p.request_timeout_seconds)
+        try:
+            aircraft = provider.fetch(cfg.location.latitude, cfg.location.longitude, nm)
+            break
+        except ProviderError as e:
+            print(f"ERROR: {e}")
+    if aircraft is None:
         return 1
     loc = cfg.location
     wide = replace(t, radius_miles=t.radius_miles + 1, include_ground=True, min_altitude_ft=-2000,
@@ -207,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, help="config file (default: search order in flightwall.config)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     pl = sub.add_parser("list", help="fetch once and print nearby aircraft (no panels needed)")
-    pl.add_argument("--provider", help="airplanes_live or adsb_lol (default: from config)")
+    pl.add_argument("--provider", help="adsb_fi, adsb_lol or airplanes_live (default: config, then its fallback)")
     pl.add_argument("--no-metadata", action="store_true", help="skip the ADSBDB lookup")
     pl.add_argument("--png", help="also save the frame that would be shown")
     ph = sub.add_parser("set-home", help='save your home coordinates, e.g. set-home "41.75081, -88.15349"')

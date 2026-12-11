@@ -26,7 +26,9 @@ switch_hysteresis_miles = 0.5   # new aircraft must be this much closer to take 
 min_dwell_seconds = 20          # keep showing an aircraft at least this long
 
 [providers]
-position = "airplanes_live"     # airplanes_live | adsb_lol | opensky
+# adsb_fi (no key, 1 req/s) | adsb_lol (500/day without key: polled every 3 min when used)
+# airplanes_live is feeder-only since August 2026 (HTTP 403). See docs/LIVE_DATA.md.
+position = "adsb_fi"
 position_fallback = "adsb_lol"
 metadata = "adsbdb"
 poll_interval_seconds = 8

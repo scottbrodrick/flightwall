@@ -19,7 +19,7 @@ first live run on the Pi.
 - [x] `flightwall.geo` + tests — TESTED (23/23 pass, 2026-12-09, cloud dev environment)
 - [x] Phase 4: display simulator, shared renderer, Layout A with divider (D-022), ~200 airline logos (D-023)
 - [x] **Phase 3 display bring-up:** all 3 panels light, port mapping (D-024), Layout A correct across both seams — PASSED 2026-12-11 (Scott, photo). Current/voltage/thermal measurements still open (TESTING.md)
-- [x] Phase 5 code: airplanes.live + adsb.lol fallback, ADSBDB metadata, commercial-only filter (D-025), closest-aircraft selection with dwell/hysteresis, route sanity check, `python -m flightwall list|run|set-home`, systemd service — TESTED in the cloud with synthetic data (2026-12-11); live run on the Pi pending
+- [x] Phase 5 code: adsb.fi + adsb.lol fallback (D-027), ADSBDB metadata, commercial-only filter (D-025), closest-aircraft selection with dwell/hysteresis, route sanity check, `python -m flightwall list|run|set-home`, systemd service — TESTED in the cloud with synthetic data (2026-12-11); live run on the Pi pending
 
 ## Waiting on Scott
 - Live data steps in LIVE_DATA.md (enter home location, first live run, install service).

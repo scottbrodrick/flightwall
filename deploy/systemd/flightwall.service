@@ -14,6 +14,8 @@ User=root
 WorkingDirectory=@REPO@
 Environment=FLIGHTWALL_CONFIG=@REPO@/config/flightwall.toml
 Environment=PYTHONUNBUFFERED=1
+# Optional keys (e.g. ADSBLOL_API_KEY=...), mode 600, never in git. '-' = fine if missing.
+EnvironmentFile=-/etc/flightwall/secrets.env
 ExecStart=@REPO@/.venv/bin/python -m flightwall run
 Restart=always
 RestartSec=5

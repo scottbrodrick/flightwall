@@ -14,7 +14,7 @@ from .config import Config
 from .geo import miles_to_nm
 from .logos import logo_index
 from .models import AircraftInfo, Airline, DisplayState
-from .providers import ProviderError, RateLimited
+from .providers import AccessDenied, ProviderError, RateLimited
 from .providers.metadata.adsbdb import Metadata
 from .selection import Candidate, Selector, candidates, checked_route
 from .status import classify_phase
@@ -88,6 +88,7 @@ class Tracker:
         self._failures = 0
         self._next_poll = 0.0
         self._md_retry: dict[str, float] = {}
+        self._served_by = primary
         self.state: DisplayState | None = None
         self.started = clock()
 
@@ -111,7 +112,9 @@ class Tracker:
                 log.warning("%s failed: %s", p.name, e)
                 if p is self.primary:
                     self._primary_failures += 1
-                    if self._primary_failures < FAILOVER_AFTER:
+                    if isinstance(e, AccessDenied):      # refused outright: no point retrying first
+                        self._primary_failures = max(self._primary_failures, FAILOVER_AFTER)
+                    if self._primary_failures < FAILOVER_AFTER or self.fallback is None:
                         raise
                     if self.fallback is not None and self._on_fallback_since is None:
                         log.warning("switching to fallback provider %s", self.fallback.name)
@@ -123,6 +126,7 @@ class Tracker:
             elif self._on_fallback_since is None or now - self._on_fallback_since >= PRIMARY_RETRY_S:
                 self._on_fallback_since = now
             self.status.provider = p.name
+            self._served_by = p
             return ac
         raise last or ProviderError("no provider")
 
@@ -162,7 +166,7 @@ class Tracker:
                 self.state = None
             return self.state
         self._failures = 0
-        self._next_poll = now + interval
+        self._next_poll = now + max(interval, getattr(self._served_by, "min_interval_s", 0))
         self.status.last_ok, self.status.last_error = now, None
         loc = self.cfg.location
         cands = candidates(aircraft, loc.latitude, loc.longitude, self.cfg.tracking)
