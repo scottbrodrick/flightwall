@@ -134,6 +134,12 @@ def build_one(pkg: Path, rec: dict) -> Image.Image | None:
     art = shrink_and_snap(raster, box, palette, t["threshold"])
     out = Image.new("RGB", (SIZE, SIZE))
     out.paste(art, (t["pad"], t["pad"]))
+    if t.get("round"):
+        # clip to a rounded square (e.g. United's square blue globe tile)
+        mask = Image.new("L", (SIZE, SIZE), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((t["pad"], t["pad"], SIZE - 1 - t["pad"], SIZE - 1 - t["pad"]),
+                                               radius=t["round"], fill=255)
+        out = Image.composite(out, Image.new("RGB", out.size), mask)
     return out
 
 
