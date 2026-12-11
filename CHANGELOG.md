@@ -4,6 +4,14 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Fixed — 2026-12-11 (multi-leg routes)
+- Flight numbers with several legs (e.g. PHX-ORD-MSN) now show only the leg being flown, chosen by
+  climb/descent or heading near the connecting airport; hidden when unclear (D-030). `list` shows
+  vertical rate and which leg was picked and why.
+
+### Changed — 2026-12-11 (radius)
+- Default tracking radius 15 mi (was 5; D-029, Scott). Idle-clock golden image updated.
+
 ### Changed — 2026-12-11 (routes)
 - Second route source: adsb.lol route lookup when ADSBDB has none (D-028), cached and capped at
   150 lookups a day.

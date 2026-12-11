@@ -54,11 +54,13 @@ def with_second_route(md: Metadata | None, c: Candidate, routes) -> Metadata | N
     if routes is None or (r and r.origin and r.destination):
         return md
     try:
-        route, coords = routes.lookup(c.aircraft.callsign)
+        route, coords, stops = routes.lookup(c.aircraft.callsign)
     except ProviderError as e:
         log.warning("route lookup for %s failed: %s", c.aircraft.callsign, e)
         return md
-    return replace(md, route=route, route_coords=coords, route_source="adsb.lol") if route else md
+    if not route:
+        return md
+    return replace(md, route=route, route_coords=coords, route_source="adsb.lol", route_stops=stops)
 
 
 def build_state(c: Candidate, md: Metadata | None) -> DisplayState:
@@ -72,7 +74,7 @@ def build_state(c: Candidate, md: Metadata | None) -> DisplayState:
         info = AircraftInfo(info.manufacturer, info.model, info.registration, _tidy(a.operator))
     airline = md.airline if md.airline and md.airline.name else None
     airline = airline or airline_from_callsign(a.callsign)
-    route, _ = route_verdict(a, md.route, md.route_coords)
+    route, _ = route_verdict(a, md.route, md.route_coords, md.route_stops)
     return DisplayState(
         aircraft=a,
         distance_mi=c.distance_mi,
@@ -195,7 +197,7 @@ class Tracker:
         self.state = build_state(chosen, self._md) if chosen else None
         if new:
             s, md = self.state, self._md or Metadata()
-            _, why = route_verdict(s.aircraft, md.route, md.route_coords)
+            _, why = route_verdict(s.aircraft, md.route, md.route_coords, md.route_stops)
             src = f" ({md.route_source})" if md.route_source else ""
             log.info("showing %s (%s) %.1f mi, route %s%s", s.ident or s.aircraft.hex, s.aircraft.hex,
                      s.distance_mi, why, src)

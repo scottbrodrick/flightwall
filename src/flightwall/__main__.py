@@ -137,15 +137,17 @@ def cmd_list(cfg: Config, args) -> int:
             except ProviderError as e:
                 print(f"  {c.aircraft.callsign:8} ADSBDB failed: {e}")
             m = app.with_second_route(m, c, routes)
-            r = m.route
+            shown, why = route_verdict(c.aircraft, m.route, m.route_coords, m.route_stops)
+            r = shown or m.route
             codes = "-"
             if r:
                 codes = f"{(r.origin and (r.origin.iata or r.origin.icao)) or '?'} -> " \
                         f"{(r.destination and (r.destination.iata or r.destination.icao)) or '?'}"
-            _, why = route_verdict(c.aircraft, r, m.route_coords)
             src = f" [{m.route_source}]" if m.route_source else ""
-            trk = f"track {c.aircraft.track_deg:03.0f}" if c.aircraft.track_deg is not None else "track ?"
-            print(f"  {c.aircraft.callsign:8} {codes:12} {trk:9}  {why}{src}")
+            vs = c.aircraft.vertical_rate_fpm
+            trk = (f"track {c.aircraft.track_deg:03.0f}" if c.aircraft.track_deg is not None else "track ?") + \
+                  (f" {vs:+d}fpm" if vs is not None else "")
+            print(f"  {c.aircraft.callsign:8} {codes:12} {trk:19}  {why}{src}")
             if i == 0:
                 md = m
     s = app.build_state(best[0], md)

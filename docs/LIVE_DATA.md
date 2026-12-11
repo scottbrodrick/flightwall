@@ -49,7 +49,12 @@ away from the destination. `list` prints the reason for every flight in range:
 Routes (databases: ADSBDB, then adsb.lol):
   UAL1544  ORD -> LAX   track 271  shown [adsbdb]
   SKW5432  -            track 093  no route in the databases
+  AAL1234  PHX -> ORD   track 041 -1200fpm  shown leg PHX->ORD of PHX-ORD-MSN (descending toward ORD)
 ```
+
+Some flight numbers fly several legs in a day (PHX → ORD → MSN). Only the leg being flown is shown:
+near the connecting airport, descending means arriving there and climbing means leaving. If it
+can't tell, the route is hidden rather than guessed (D-030).
 
 The live log shows the same reason each time a new aircraft appears (`journalctl -u flightwall -f`).
 
@@ -71,7 +76,7 @@ The live log shows the same reason each time a new aircraft appears (`journalctl
   (UAL1544, SKW5432, FDX12). Private planes (N-number callsigns), military and helicopters are hidden,
   as are business-jet operators listed in `exclude_operators` (NetJets EJA, Flexjet LXJ, VistaJet VJT,
   Executive Jet Management EJM, XOJET XOJ). Set `false` to see all traffic.
-- `radius_miles = 5`, `min_altitude_ft = 0`, `max_altitude_ft = 45000`, `include_ground = false`,
+- `radius_miles = 15`, `min_altitude_ft = 0`, `max_altitude_ft = 45000`, `include_ground = false`,
   `stale_after_seconds = 30`.
 
 ## Data sources and limits

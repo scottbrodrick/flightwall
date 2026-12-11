@@ -9,7 +9,7 @@ longitude = -88.1535
 timezone = "America/Chicago"
 
 [tracking]
-radius_miles = 5.0
+radius_miles = 15.0             # D-029: Scott chose 15 mi (spec default was 5)
 min_altitude_ft = 0
 max_altitude_ft = 45000
 include_ground = false

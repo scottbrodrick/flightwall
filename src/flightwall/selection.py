@@ -135,8 +135,68 @@ def route_is_plausible(aircraft: Aircraft, origin, destination) -> bool:
     return route_problem(aircraft, origin, destination) is None
 
 
-def route_verdict(aircraft: Aircraft, route: Route | None, coords) -> tuple[Route | None, str]:
-    """(route to show or None, reason). Reasons are for logs and `list`, never shown on the panel."""
+Stop = tuple  # (Airport, (lat, lon) | None)
+
+# Multi-leg flight numbers (e.g. PHX-ORD-MSN): the stop where legs join must be this close for
+# altitude/climb/descent to tell which leg we are on.
+CONNECTION_NEAR_MI = 60.0
+
+
+def _code(ap: Airport | None) -> str:
+    return (ap and (ap.iata or ap.icao)) or "?"
+
+
+def _climb_or_descent(a: Aircraft) -> int:
+    """+1 climbing, -1 descending, 0 level/unknown (same ±300 fpm deadband as status.py)."""
+    if a.vertical_rate_fpm is None:
+        return 0
+    return 1 if a.vertical_rate_fpm >= 300 else -1 if a.vertical_rate_fpm <= -300 else 0
+
+
+def choose_leg(aircraft: Aircraft, stops: list[Stop]) -> tuple[int | None, str]:
+    """Index i of the leg stops[i] -> stops[i+1] the aircraft is flying, or None with a reason.
+
+    Never guesses (F-09): a leg is chosen only if it is the only plausible one, or if the aircraft
+    is near the connecting airport and clearly arriving there (descending, or heading at it) or
+    leaving it (climbing, or heading away)."""
+    plausible = [i for i in range(len(stops) - 1)
+                 if route_problem(aircraft, stops[i][1], stops[i + 1][1]) is None]
+    if not plausible:
+        return None, "no leg fits the aircraft"
+    if len(plausible) == 1:
+        return plausible[0], "only leg that fits"
+    for i in range(1, len(stops) - 1):              # connecting airports
+        c = stops[i][1]
+        if c is None or (i - 1) not in plausible or i not in plausible:
+            continue
+        if haversine_miles(aircraft.lat, aircraft.lon, *c) > CONNECTION_NEAR_MI:
+            continue
+        vs = _climb_or_descent(aircraft)
+        if vs < 0:
+            return i - 1, f"descending toward {_code(stops[i][0])}"
+        if vs > 0:
+            return i, f"climbing out of {_code(stops[i][0])}"
+        if aircraft.track_deg is not None:
+            off = _angle(aircraft.track_deg, initial_bearing_deg(aircraft.lat, aircraft.lon, *c))
+            if off <= 60:
+                return i - 1, f"heading to {_code(stops[i][0])}"
+            if off >= 120:
+                return i, f"heading away from {_code(stops[i][0])}"
+    return None, "can't tell which leg"
+
+
+def route_verdict(aircraft: Aircraft, route: Route | None, coords,
+                  stops: list[Stop] | tuple = ()) -> tuple[Route | None, str]:
+    """(route to show or None, reason). Reasons are for logs and `list`, never shown on the panel.
+
+    ``stops`` (all airports of a multi-leg flight number, in order) takes precedence when it has 3+."""
+    if stops and len(stops) > 2:
+        names = "-".join(_code(ap) for ap, _ in stops)
+        i, why = choose_leg(aircraft, list(stops))
+        if i is None:
+            return None, f"hidden: multi-leg {names}, {why}"
+        leg = Route(stops[i][0], stops[i + 1][0])
+        return leg, f"shown leg {_code(leg.origin)}->{_code(leg.destination)} of {names} ({why})"
     if route is None or (route.origin is None and route.destination is None):
         return None, "no route in the databases"
     if route.origin is None or route.destination is None:
@@ -145,5 +205,5 @@ def route_verdict(aircraft: Aircraft, route: Route | None, coords) -> tuple[Rout
     return (None, f"hidden: {problem}") if problem else (route, "shown")
 
 
-def checked_route(aircraft: Aircraft, route: Route | None, coords) -> Route | None:
-    return route_verdict(aircraft, route, coords)[0]
+def checked_route(aircraft: Aircraft, route: Route | None, coords, stops=()) -> Route | None:
+    return route_verdict(aircraft, route, coords, stops)[0]

@@ -45,7 +45,7 @@ class FakeMetadata:
 
 
 class FakeRoutes:
-    def __init__(self, result=(None, (None, None)), error=None):
+    def __init__(self, result=(None, (None, None), ()), error=None):
         self.result, self.error, self.calls = result, error, 0
 
     def lookup(self, callsign):
@@ -179,7 +179,7 @@ def test_brightness_without_dimming():
 
 def test_config_example_and_local(tmp_path):
     ex = load_config(Path(__file__).parents[1] / "config" / "flightwall.example.toml")
-    assert ex.is_placeholder_location and ex.tracking.commercial_only and ex.tracking.radius_miles == 5
+    assert ex.is_placeholder_location and ex.tracking.commercial_only and ex.tracking.radius_miles == 15
     assert ex.providers.position == "adsb_fi" and ex.providers.position_fallback == "adsb_lol" and "EJA" in ex.tracking.exclude_operators
     local = tmp_path / "flightwall.toml"
     local.write_text('[location]\nlatitude = 41.70\nlongitude = -88.20\n[tracking]\ncategories = ["a3"]\n')
@@ -246,7 +246,7 @@ def test_set_home_creates_and_updates_local_config(tmp_path, capsys):
 
 def test_second_route_source_fills_gap_only():
     c = Candidate(UAL, 0.7, 10)
-    lol = FakeRoutes((Route(Airport("ORD", "KORD", "Chicago"), Airport("LAX", "KLAX", "Los Angeles")), (ORD, LAX)))
+    lol = FakeRoutes((Route(Airport("ORD", "KORD", "Chicago"), Airport("LAX", "KLAX", "Los Angeles")), (ORD, LAX), ()))
     md = app.with_second_route(Metadata(), c, lol)
     assert md.route_source == "adsb.lol" and app.build_state(c, md).route.destination.iata == "LAX"
     full = Metadata(route=Route(Airport("ORD"), Airport("DEN")), route_coords=(ORD, (39.86, -104.67)), route_source="adsbdb")
@@ -256,7 +256,7 @@ def test_second_route_source_fills_gap_only():
 
 
 def test_tracker_uses_second_route_source():
-    lol = FakeRoutes((Route(Airport("ORD"), Airport("LAX")), (ORD, LAX)))
+    lol = FakeRoutes((Route(Airport("ORD"), Airport("LAX")), (ORD, LAX), ()))
     clock = Clock()
     t = app.Tracker(Config(), FakeProvider("p", [[UAL]]), None, FakeMetadata(Metadata()), clock=clock, routes=lol)
     assert t.poll().route.destination.iata == "LAX"
@@ -270,3 +270,12 @@ def test_cli_list_shows_route_reasons(monkeypatch, capsys):
     monkeypatch.setattr(cli, "AdsblolRouteClient", lambda timeout: FakeRoutes())
     assert cli.main(["--config", EXAMPLE, "list"]) == 0
     assert "no route in the databases" in capsys.readouterr().out
+
+
+def test_multi_leg_route_picks_leg_in_state():
+    phx, msn = (33.4343, -112.0116), (43.1399, -89.3375)
+    stops = ((Airport("PHX"), phx), (Airport("ORD"), ORD), (Airport("MSN"), msn))
+    md = Metadata(route=Route(Airport("PHX"), Airport("MSN")), route_coords=(phx, msn), route_stops=stops)
+    down = replace(UAL, vertical_rate_fpm=-1200, track_deg=40)
+    s = app.build_state(Candidate(down, 4, 200), md)
+    assert (s.route.origin.iata, s.route.destination.iata) == ("PHX", "ORD")

@@ -129,6 +129,15 @@ def test_parse_adsbdb_fixture():
     assert md.route_coords[0] == (41.9786, -87.9048)
 
 
+def test_parse_adsbdb_midpoint():
+    data = load("adsbdb_ual1544.json")
+    data["response"]["flightroute"]["midpoint"] = {"iata_code": "DEN", "icao_code": "KDEN", "municipality": "Denver",
+                                                   "latitude": 39.86, "longitude": -104.67}
+    md = parse(data)
+    assert [a.iata for a, _ in md.route_stops] == ["ORD", "DEN", "LAX"]
+    assert parse(load("adsbdb_ual1544.json")).route_stops == ()
+
+
 def test_parse_adsbdb_unknown_shapes():
     assert parse({"response": "unknown aircraft"}).info is None
     assert parse(None).route is None
@@ -177,8 +186,12 @@ LOL_ROUTE = {"callsign": "SKW5432", "airport_codes": "KORD-KMSN", "plausible": T
 def test_adsblol_route_parse():
     from flightwall.providers.metadata.adsblol_routes import parse
 
-    route, coords = parse(LOL_ROUTE)
+    route, coords, stops = parse(LOL_ROUTE)
     assert route.origin.iata == "ORD" and route.destination.city == "Madison" and coords[1] == (43.1399, -89.3375)
+    assert len(stops) == 2
+    three = dict(LOL_ROUTE, _airports=[{"iata": "PHX", "lat": 33.43, "lon": -112.01}] + LOL_ROUTE["_airports"])
+    route, _, stops = parse(three)
+    assert (route.origin.iata, route.destination.iata) == ("PHX", "MSN") and [a.iata for a, _ in stops] == ["PHX", "ORD", "MSN"]
     assert parse([LOL_ROUTE])[0].destination.iata == "MSN"
     assert parse(dict(LOL_ROUTE, plausible=False))[0] is None
     assert parse({"_airports": [LOL_ROUTE["_airports"][0]]})[0] is None

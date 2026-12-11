@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> None:
         s.add_argument("--seam-gap", type=float, default=0.0, help="extra gap between panels, mm")
         s.add_argument("--px-per-mm", type=float, default=4.0, help="output image resolution")
         s.add_argument("--theme", default="airport_board")
-        s.add_argument("--radius", type=float, default=5.0, help="tracking radius shown on idle screen")
+        s.add_argument("--radius", type=float, default=15.0, help="tracking radius shown on idle screen")
         s.add_argument("--no-boundaries", action="store_true", help="hide panel boundary marks")
         s.add_argument("--no-glow", action="store_true")
         s.add_argument("--open", action="store_true", help="open the viewer in your browser")
