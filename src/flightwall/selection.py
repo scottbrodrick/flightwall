@@ -10,12 +10,22 @@ from dataclasses import dataclass
 
 from .config import TrackingConfig
 from .geo import haversine_miles, initial_bearing_deg
+
+
+def _angle(a: float, b: float) -> float:
+    d = abs(a - b) % 360.0
+    return 360.0 - d if d > 180.0 else d
 from .models import Aircraft, Route
 
 # D-010: a database route is shown only if the aircraft is plausibly between its airports:
 # (aircraft->origin + aircraft->destination) <= ROUTE_DETOUR_FACTOR * (origin->destination) + slack.
 ROUTE_DETOUR_FACTOR = 1.25
 ROUTE_DETOUR_SLACK_MI = 50.0
+# Direction check: a route is reversed/wrong if the aircraft is flying back toward the origin
+# (track within 45 deg of the bearing to it, more than 10 mi out) and away from the destination.
+TOWARD_ORIGIN_DEG = 45.0
+AWAY_FROM_DEST_DEG = 90.0
+ORIGIN_NEAR_MI = 10.0
 
 
 _AIRLINE_CALLSIGN = re.compile(r"^([A-Z]{3})\d[0-9A-Z]{0,4}$")
@@ -106,8 +116,17 @@ def route_is_plausible(aircraft: Aircraft, origin: tuple[float, float] | None,
     if origin is None or destination is None:
         return False
     od = haversine_miles(*origin, *destination)
-    via = haversine_miles(aircraft.lat, aircraft.lon, *origin) + haversine_miles(aircraft.lat, aircraft.lon, *destination)
-    return via <= ROUTE_DETOUR_FACTOR * od + ROUTE_DETOUR_SLACK_MI
+    to_o = haversine_miles(aircraft.lat, aircraft.lon, *origin)
+    via = to_o + haversine_miles(aircraft.lat, aircraft.lon, *destination)
+    if via > ROUTE_DETOUR_FACTOR * od + ROUTE_DETOUR_SLACK_MI:
+        return False
+    t = aircraft.track_deg
+    if t is not None and not aircraft.on_ground and to_o > ORIGIN_NEAR_MI:
+        toward_origin = _angle(t, initial_bearing_deg(aircraft.lat, aircraft.lon, *origin)) <= TOWARD_ORIGIN_DEG
+        away_from_dest = _angle(t, initial_bearing_deg(aircraft.lat, aircraft.lon, *destination)) > AWAY_FROM_DEST_DEG
+        if toward_origin and away_from_dest:
+            return False
+    return True
 
 
 def checked_route(aircraft: Aircraft, route: Route | None, coords) -> Route | None:

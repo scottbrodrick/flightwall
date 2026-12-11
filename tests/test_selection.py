@@ -91,3 +91,19 @@ def test_checked_route():
     assert checked_route(a, r, (None, LAX)) is None
     assert checked_route(a, Route(Airport(iata="ORD"), None), (ORD, None)) is None
     assert checked_route(a, None, (None, None)) is None
+
+
+AUS = (30.1945, -97.6699)
+
+
+def test_route_direction_check():
+    sw_of_home = (HOME[0] - 0.04, HOME[1] - 0.05)          # about 4 mi SW, ~20 mi from ORD
+    inbound = Aircraft("a", *sw_of_home, track_deg=54)     # flying NE toward ORD
+    assert not route_is_plausible(inbound, ORD, AUS)       # database says ORD->AUS: reversed, hide
+    assert route_is_plausible(inbound, AUS, ORD)           # AUS->ORD fits
+    outbound = Aircraft("a", *sw_of_home, track_deg=225)
+    assert route_is_plausible(outbound, ORD, AUS)
+    no_track = Aircraft("a", *sw_of_home)
+    assert route_is_plausible(no_track, ORD, AUS)          # cannot tell direction: distance check only
+    near_ord = Aircraft("a", ORD[0] - 0.05, ORD[1] - 0.05, track_deg=45)   # departure turning near origin
+    assert route_is_plausible(near_ord, ORD, AUS)
