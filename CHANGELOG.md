@@ -4,6 +4,12 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Fixed — 2026-12-11 (first live run)
+- Route sanity check (D-010) now also checks direction: a database route is hidden when the aircraft
+  is flying back toward the origin and away from the destination (Scott's first live run showed
+  AAL985 heading NE toward O'Hare labelled ORD → AUS).
+- TESTING.md: first live `list` run on the Pi recorded as passed (adsb.fi + ADSBDB).
+
 ### Changed — 2026-12-11 (data source)
 - Position data now from adsb.fi, with adsb.lol as a quota-limited fallback (D-027). airplanes.live
   answered Scott's first live run with HTTP 403: it has been feeder-only since August 2026.

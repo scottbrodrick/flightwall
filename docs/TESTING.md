@@ -65,7 +65,7 @@ Panel test command (on the Pi, from `~/flightwall`):
 - [ ] Temperatures after 1 h full brightness: panels, PSU, Pi SoC (`vcgencmd measure_temp`), no throttling (`vcgencmd get_throttled` = 0x0).
 
 ### Phase 5 — live data (procedure: LIVE_DATA.md)
-- [ ] `python -m flightwall list` on the Pi returns aircraft with the real home location. 2026-12-11 first try (Scott): airplanes.live HTTP 403 (feeder-only since Aug 2026) → switched to adsb.fi (D-027); retest pending.
+- [x] `python -m flightwall list` on the Pi returns aircraft with the real home location. — **PASSED 2026-12-11 (Scott)**: adsb.fi returned 5 aircraft; only AAL985 (A321) passed the commercial filter (C172 N-number, FSR business jet, no-callsign target excluded); ADSBDB returned American Airlines / Airbus A321 / route ORD→AUS. The aircraft was heading NE toward ORD, so the database route was likely reversed → direction check added to D-010. (First try: airplanes.live HTTP 403, fixed by D-027.)
 - [ ] `sudo .venv/bin/python -m flightwall run` shows a real overhead flight; identity checked against a flight-tracking website.
 - [ ] Service installed (`tools/pi/install-service.sh`); display comes back by itself after `sudo reboot`.
 - [ ] 24 h run: `journalctl -u flightwall` shows ≤ 1 unwanted switch per hour, no crashes, no rate-limit errors.
