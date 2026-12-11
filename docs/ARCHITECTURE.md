@@ -95,7 +95,9 @@ show "PRIVATE" only when the data says so, otherwise "—".
 
 **Superseded:** the display is 192×64 again (D-021), with panel seams at x = 64 and x = 128. Layout
 options A–D for 192×64 are rendered by `tools/mockups/make_mockups.py` and are under review with
-Scott; this section will be rewritten once he picks one. The 128×64 draft below is kept for history.
+Scott. **Chosen 2026-12-11 (D-022): Option A with a divider line between the flight block and the
+route row** (`render_standard` in `flightwall/render/layouts.py`). The 128×64 draft below is kept
+for history.
 
 ```
 x: 0                   31|32                                   63|64                               127

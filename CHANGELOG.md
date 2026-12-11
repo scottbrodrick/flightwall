@@ -4,6 +4,10 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Changed — 2026-12-11
+- Layout A chosen as the primary flight screen (D-022); added a horizontal divider between the
+  logo/flight block and the route row (route moved down 1 px). Golden images updated.
+
 ### Changed — 2026-12-10
 - **Back to three panels, 192×64** (D-021, Scott: he ordered 3 panels; supersedes D-019). Renderer,
   simulator and CLI default to 3 panels; golden images re-rendered at 192×64; stats line and status

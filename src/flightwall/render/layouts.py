@@ -141,7 +141,12 @@ def render_standard(state: DisplayState, theme: Theme, width: int = 192, height:
         mid.draw(img, (tx, 23), UNKNOWN, theme.unknown)
 
     # --- Route row --------------------------------------------------------------------------
-    _draw_route(img, state, theme, top=34)
+    # --- Divider between the flight block and the route (Scott, 2026-12-11) -------------------
+    px = img.load()
+    for x in range(width):
+        px[x, 33] = theme.rule
+
+    _draw_route(img, state, theme, top=35)
 
     # --- Stats line (light blue) -------------------------------------------------------------
     _draw_stats(img, state, theme, y=height - 6)

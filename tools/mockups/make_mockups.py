@@ -24,7 +24,7 @@ FLIGHTS = [("Airliner, full data", "united_climb"),
            ("Missing route", "military_minimal"),
            ("Private / general aviation", "cessna_ga")]
 OPTIONS = {
-    "A-current": ("Option A - Current layout", lambda s, w: render_standard(s, get_theme("airport_board"), w, 64)),
+    "A-current": ("Option A - Chosen layout (with divider)", lambda s, w: render_standard(s, get_theme("airport_board"), w, 64)),
     "B-route-first": ("Option B - Route first", lambda s, w: layout_route_first(s, w)),
     "C-one-panel-per-topic": ("Option C - One panel per topic (who | where | how)", lambda s, w: layout_three_panels(s, w)),
     "D-departure-board": ("Option D - Departure board rows", lambda s, w: layout_board(s, w)),
