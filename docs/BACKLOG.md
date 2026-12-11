@@ -12,7 +12,7 @@
 - [x] Bitmap font selection (public-domain X11 fonts + MIT tom-thumb) and first standard layout (2026-12-09)
 - [ ] Scott reviews the first layout in the simulator; iterate on spacing, colors, what goes where
 - [ ] Rotating detail line (city names that don't fit, heading, owner) and private/GA layout variant
-- [ ] Decide how to source airline logos (they are trademarks; fine on a personal display, keep out of a public repo). Until then the display shows generic code badges
+- [x] Airline logos (D-023, 2026-12-11): ~200 converted from Soaring Symbols + 17 hand-made; tuned set for ORD/MDW carriers. Scott to review the sheet; check each on the real panels in Phase 3
 - [ ] Record provider fixtures (airplanes.live, adsb.lol, ADSBDB) near Naperville
 - [ ] Position providers + parsers + resilience
 - [ ] Selection algorithm + hysteresis + status classification

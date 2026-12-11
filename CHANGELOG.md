@@ -4,6 +4,13 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added — 2026-12-11 (airline logos)
+- ~200 airline logos (32×32, LED-ready) in `assets/logos/`, built by `tools/logos/build_logos.py`
+  from Soaring Symbols SVG icons, with per-airline tuning for carriers common over Naperville and
+  17 hand-made tiles (Alaska, Spirit, JetBlue, SkyWest, Envoy, Republic, PSA, Endeavor, GoJet, Sun Country,
+  FedEx, UPS, Atlas, Kalitta, ABX, ATI, ANA). Logo lookup by airline ICAO or callsign prefix;
+  generic code badge remains the fallback (D-023). Golden images updated.
+
 ### Changed — 2026-12-11
 - Layout A chosen as the primary flight screen (D-022); added a horizontal divider between the
   logo/flight block and the route row (route moved down 1 px). Golden images updated.

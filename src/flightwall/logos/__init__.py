@@ -4,11 +4,14 @@ Logos are pixel-art PNGs at ``assets/logos/<ICAO>.png`` (e.g. ``UAL.png``), draw
 their final size so nothing is scaled at runtime (D-014). When no logo file exists we draw a
 clearly generic badge with the airline's code, never someone else's logo.
 
-Real airline logos are trademarks; they are fine on a personal display but are not committed to
-this repository until Scott decides how to source them (see docs/BACKLOG.md).
+The logos are built by ``tools/logos/build_logos.py`` from the Soaring Symbols collection (SVG
+marks, keyed by ICAO code) plus hand-made tiles for common carriers it lacks; see
+``assets/logos/README.md`` for source and trademark notes (D-023). Nothing is fetched at runtime.
 """
 from __future__ import annotations
 
+import json
+import re
 import zlib
 from functools import lru_cache
 
@@ -34,6 +37,39 @@ _BADGE_COLORS: dict[str, tuple[int, int, int]] = {
     "FDX": (80, 30, 130),
     "UPS": (90, 60, 20),
 }
+
+
+_CALLSIGN = re.compile(r"^([A-Z]{3})\d")
+
+
+@lru_cache(maxsize=1)
+def logo_index() -> dict[str, dict]:
+    """ICAO airline code -> {name, iata, source} for every logo we ship."""
+    from ..render.bdf import assets_dir
+
+    path = assets_dir() / "logos" / "airlines.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def airline_code_for(airline_icao: str | None, callsign: str | None) -> str | None:
+    """ICAO airline code to use for the logo.
+
+    Prefer the airline from metadata; otherwise use the callsign's 3-letter operator prefix when it
+    is followed by a digit (``UAL1544`` -> ``UAL``) and we know that code. Registrations such as
+    ``N172SP`` and military callsigns such as ``REACH342`` never match.
+    """
+    if airline_icao:
+        return airline_icao.upper()
+    m = _CALLSIGN.match((callsign or "").strip().upper())
+    if m and m.group(1) in logo_index():
+        return m.group(1)
+    return None
+
+
+def has_logo(icao: str | None) -> bool:
+    from ..render.bdf import assets_dir
+
+    return bool(icao) and (assets_dir() / "logos" / f"{icao.upper()}.png").exists()
 
 
 def _badge_color(code: str) -> tuple[int, int, int]:

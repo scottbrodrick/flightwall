@@ -118,3 +118,32 @@ def test_layout_options_render_for_mockups():
     for fn in (layout_route_first, layout_three_panels, layout_board):
         for state in SAMPLES.values():
             assert fn(state).size == (192, 64)
+
+
+def test_logo_lookup_from_callsign_prefix():
+    from flightwall.logos import airline_code_for, get_logo, has_logo
+
+    assert airline_code_for(None, "SWA2817") == "SWA"
+    assert airline_code_for(None, "N172SP") is None          # registration, not an airline
+    assert airline_code_for(None, "REACH342") is None        # military callsign
+    assert airline_code_for("ual", "SKW5501") == "UAL"       # metadata wins
+    assert has_logo("UAL") and has_logo("FDX")               # converted and hand-made
+    assert get_logo("UAL", 32).size == (32, 32)
+
+
+def test_callsign_only_flight_gets_logo():
+    a = Aircraft(hex="abc", lat=41.75, lon=-88.15, callsign="SKW5501")
+    img = render_frame(DisplayState(aircraft=a))
+    from flightwall.logos import get_logo
+    assert img.crop((0, 0, 32, 32)).tobytes() == get_logo("SKW", 32).tobytes()
+
+
+def test_every_shipped_logo_is_32px_rgb():
+    from flightwall.logos import logo_index
+    from flightwall.render.bdf import assets_dir
+
+    idx = logo_index()
+    assert len(idx) > 150
+    for code in idx:
+        im = Image.open(assets_dir() / "logos" / f"{code}.png")
+        assert im.size == (32, 32) and im.mode == "RGB", code

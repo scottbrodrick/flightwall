@@ -14,7 +14,7 @@ from datetime import datetime
 from PIL import Image
 
 from ..geo import compass_point
-from ..logos import get_logo
+from ..logos import airline_code_for, get_logo, has_logo
 from ..models import DisplayState, FlightPhase
 from . import icons
 from .bdf import BdfFont, load_font
@@ -91,7 +91,10 @@ def render_standard(state: DisplayState, theme: Theme, width: int = 192, height:
     small, mid = load_font("4x6"), load_font("5x7")
 
     # --- Logo (top-left 32×32) ---------------------------------------------------------------
-    if state.airline and (state.airline.icao or state.airline.iata):
+    code = airline_code_for(state.airline.icao if state.airline else None, state.aircraft.callsign)
+    if has_logo(code):
+        logo = get_logo(code, LOGO_SIZE)
+    elif state.airline and (state.airline.icao or state.airline.iata):
         logo = get_logo(state.airline.icao, LOGO_SIZE, state.airline.iata or state.airline.icao)
     else:
         logo = None
