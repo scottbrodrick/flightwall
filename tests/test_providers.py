@@ -116,7 +116,7 @@ def test_make_provider(monkeypatch):
     assert make_provider("adsb_fi").min_interval_s == 0
     monkeypatch.setenv("ADSBLOL_API_KEY", "k123")
     lol = make_provider("adsb_lol")
-    assert lol.min_interval_s == 90 and lol.session.headers["x-api-key"] == "k123"
+    assert lol.min_interval_s == 150 and lol.session.headers["x-api-key"] == "k123"
     with pytest.raises(ValueError):
         make_provider("flightradar")
 
@@ -212,3 +212,16 @@ def test_adsblol_route_client_cache_cap_and_errors():
     assert c.lookup(None)[0] is None
     with pytest.raises(RateLimited):
         AdsblolRouteClient(session=FakeSession(FakeResponse(429))).lookup("X1")
+
+
+def test_adsblol_route_cap_flag(monkeypatch):
+    from flightwall.providers.metadata.adsblol_routes import AdsblolRouteClient
+
+    monkeypatch.delenv("ADSBLOL_API_KEY", raising=False)
+    assert AdsblolRouteClient(session=FakeSession()).daily_cap == 150
+    monkeypatch.setenv("ADSBLOL_API_KEY", "k")
+    assert AdsblolRouteClient(session=FakeSession()).daily_cap == 400
+    c = AdsblolRouteClient(session=FakeSession(FakeResponse(404)), daily_cap=1)
+    assert not c.capped
+    c.lookup("AAL1")
+    assert c.capped

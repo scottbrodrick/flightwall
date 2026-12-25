@@ -64,12 +64,16 @@ class TrackingConfig:
     # Hides private/GA (N-number callsigns), military and helicopters.
     commercial_only: bool = True
     # Airline-style callsigns that are really private/charter business jets (fractional owners).
-    exclude_operators: tuple[str, ...] = ("EJA", "LXJ", "VJT", "EJM", "XOJ")
+    # Also Civil Air Patrol (CAP), whose callsigns look like airline flights (CAP1234).
+    exclude_operators: tuple[str, ...] = ("EJA", "LXJ", "VJT", "EJM", "XOJ", "CAP")
     # D-031: only these airlines (callsign codes, ICAO "UAL" or IATA "UA"). Empty = every airline.
     # Regional flights count under the regional carrier's own code (SKW, ENY, RPA, ...).
     airlines: tuple[str, ...] = ()
     exclude_airlines: tuple[str, ...] = ()     # D-031: never show these (same code formats)
     stale_after_seconds: float = 30
+    # D-033: skip flights whose route is unknown or doesn't fit, in favour of the closest flight
+    # that has one; if no flight in range has a route, show the closest anyway.
+    prefer_flights_with_route: bool = True
     switch_hysteresis_miles: float = 0.5
     min_dwell_seconds: float = 10              # D-032: closer flight takes over within ~15 s
 

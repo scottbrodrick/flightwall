@@ -23,7 +23,7 @@ T = TrackingConfig()
 @pytest.mark.parametrize("cs,ok", [
     ("UAL1544", True), ("SKW5432", True), ("FDX12", True), ("DAL1234A", True), ("AAL100", True),
     ("N172SP", False), ("N12345", False), ("CGABC", False), ("REACH342", False), (None, False),
-    ("EJA412", False), ("LXJ300", False), ("UAL", False),
+    ("EJA412", False), ("LXJ300", False), ("UAL", False), ("CAP2134", False),
 ])
 def test_is_commercial_callsigns(cs, ok):
     assert is_commercial(Aircraft("a", 0, 0, callsign=cs), T.exclude_operators) is ok

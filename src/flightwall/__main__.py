@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import signal
 import sys
 import time
@@ -175,8 +176,11 @@ def cmd_run(cfg: Config, args) -> int:
     primary = make_provider(p.position, p.request_timeout_seconds)
     fallback = make_provider(p.position_fallback, p.request_timeout_seconds) \
         if p.position_fallback and p.position_fallback != p.position else None
-    tracker = app.Tracker(cfg, primary, fallback, AdsbdbClient(p.request_timeout_seconds),
-                          routes=AdsblolRouteClient(p.request_timeout_seconds))
+    routes = AdsblolRouteClient(p.request_timeout_seconds)
+    tracker = app.Tracker(cfg, primary, fallback, AdsbdbClient(p.request_timeout_seconds), routes=routes)
+    # Never log the key itself.
+    log.info("adsb.lol key: %s (route lookups up to %d/day)",
+             "set" if os.environ.get("ADSBLOL_API_KEY", "").strip() else "not set", routes.daily_cap)
 
     panels = cfg.matrix.parallel
     # Warm up everything that reads files (fonts, logos, the requests library) before the matrix starts.

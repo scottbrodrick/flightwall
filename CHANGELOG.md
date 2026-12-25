@@ -9,6 +9,8 @@ All significant changes. Format loosely follows Keep a Changelog.
   what would be shown.
 - Poll every 5 s and minimum 10 s on screen, so a closer flight takes over within ~15 s (D-032).
 - Log line whenever data fails and the next try is delayed (back-off), to explain slow updates.
+- Prefer the closest flight that has a route (D-033); route reasons tagged `[route:...]` in the log.
+- Civil Air Patrol (CAP) hidden by default. adsb.lol key raises route lookups to 400/day.
 
 ### Fixed — 2026-12-11 (multi-leg routes)
 - Flight numbers with several legs (e.g. PHX-ORD-MSN) now show only the leg being flown, chosen by
