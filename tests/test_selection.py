@@ -191,3 +191,11 @@ def test_airline_allowlist_with_all_traffic():
     t = replace(T, commercial_only=False, airlines=("AAL",))
     fleet = [ac("aal", 1, callsign="AAL7"), ac("ga", 0.5, callsign="N172SP")]
     assert [c.aircraft.hex for c in candidates(fleet, *HOME, t)] == ["aal"]
+
+
+def test_airline_blocklist_and_both():
+    fleet = [ac("ual", 1, callsign="UAL1544"), ac("skw", 2, callsign="SKW5432"), ac("fdx", 3, callsign="FDX12")]
+    hexes = lambda t: {c.aircraft.hex for c in candidates(fleet, *HOME, t)}
+    assert hexes(replace(T, exclude_airlines=("FX",))) == {"ual", "skw"}
+    assert hexes(replace(T, exclude_airlines=("FDX", "SKW"))) == {"ual"}
+    assert hexes(replace(T, airlines=("UA", "SKW"), exclude_airlines=("SKW",))) == {"ual"}

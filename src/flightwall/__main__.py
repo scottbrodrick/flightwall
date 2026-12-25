@@ -106,6 +106,7 @@ def cmd_list(cfg: Config, args) -> int:
     loc = cfg.location
     wide = replace(t, radius_miles=t.radius_miles + 1, include_ground=True, min_altitude_ft=-2000,
                    max_altitude_ft=10**6, categories=(), include_military=True, commercial_only=False, airlines=(),
+                   exclude_airlines=(),
                    stale_after_seconds=10**6)
     shown = {c.aircraft.hex for c in candidates(aircraft, loc.latitude, loc.longitude, t)}
     rows = candidates(aircraft, loc.latitude, loc.longitude, wide)

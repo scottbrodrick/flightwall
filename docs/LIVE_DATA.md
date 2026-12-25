@@ -81,6 +81,10 @@ The live log shows the same reason each time a new aircraft appears (`journalctl
   American Eagle, Delta Connection) use the regional carrier's own code: SKW SkyWest, ENY Envoy,
   RPA Republic, JIA PSA, EDV Endeavor, GJS GoJet, ASH Mesa, AWI Air Wisconsin, QXE Horizon. SkyWest
   flies for United, American, Delta and Alaska, so "SKW" brings in all of them.
+- `exclude_airlines = []`: the opposite, never show these (e.g. `["FDX", "UPS"]`). If both are set,
+  an airline must be in `airlines` and not in `exclude_airlines`.
+- Which airlines has the wall shown? (since the last reboot)
+  `journalctl -u flightwall -o cat | grep -o 'showing [A-Z0-9]*' | awk '{print $2}' | sed -E 's/[0-9]+[A-Z]*$//' | sort | uniq -c | sort -rn`
 - Switching: the display checks every 5 s (`poll_interval_seconds`); a flight at least 0.5 mi closer
   takes over once the current one has been up 10 s (`min_dwell_seconds`), so within about 15 s.
 - `radius_miles = 15`, `min_altitude_ft = 0`, `max_altitude_ft = 45000`, `include_ground = false`,

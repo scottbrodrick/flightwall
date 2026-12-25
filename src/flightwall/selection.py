@@ -83,6 +83,7 @@ def candidates(aircraft: list[Aircraft], home_lat: float, home_lon: float,
     out = []
     cats = set(tracking.categories)
     allowed = airline_codes(tracking.airlines) if tracking.airlines else None
+    blocked = airline_codes(tracking.exclude_airlines)
     for a in aircraft:
         if a.seen_pos_s is not None and a.seen_pos_s > tracking.stale_after_seconds:
             continue
@@ -97,7 +98,8 @@ def candidates(aircraft: list[Aircraft], home_lat: float, home_lon: float,
             continue
         if tracking.commercial_only and not is_commercial(a, tracking.exclude_operators):
             continue
-        if allowed is not None and callsign_airline(a) not in allowed:
+        if (allowed is not None or blocked) and (
+                (allowed is not None and callsign_airline(a) not in allowed) or callsign_airline(a) in blocked):
             continue
         d = haversine_miles(home_lat, home_lon, a.lat, a.lon)
         if d > tracking.radius_miles:

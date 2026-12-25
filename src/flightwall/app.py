@@ -112,14 +112,15 @@ class Tracker:
         self._md: Metadata | None = None
         self.state: DisplayState | None = None
         self.started = clock()
-        if cfg.tracking.airlines:
-            from .selection import airline_codes
+        from .selection import airline_codes
 
-            codes = airline_codes(cfg.tracking.airlines)
-            log.info("airlines filter: %s", ", ".join(sorted(codes)) or "none recognised")
-            bad = [e for e in cfg.tracking.airlines if not airline_codes([e])]
-            if bad:
-                log.warning("airlines filter: not recognised and ignored: %s", ", ".join(bad))
+        for key, label in (("airlines", "only these airlines"), ("exclude_airlines", "hiding airlines")):
+            entries = getattr(cfg.tracking, key)
+            if entries:
+                log.info("%s: %s", label, ", ".join(sorted(airline_codes(entries))) or "none recognised")
+                bad = [e for e in entries if not airline_codes([e])]
+                if bad:
+                    log.warning("%s: not recognised and ignored: %s", key, ", ".join(bad))
 
     # -- providers ---------------------------------------------------------------------------
     def _provider_order(self, now: float) -> list:

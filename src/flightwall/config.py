@@ -68,6 +68,7 @@ class TrackingConfig:
     # D-031: only these airlines (callsign codes, ICAO "UAL" or IATA "UA"). Empty = every airline.
     # Regional flights count under the regional carrier's own code (SKW, ENY, RPA, ...).
     airlines: tuple[str, ...] = ()
+    exclude_airlines: tuple[str, ...] = ()     # D-031: never show these (same code formats)
     stale_after_seconds: float = 30
     switch_hysteresis_miles: float = 0.5
     min_dwell_seconds: float = 10              # D-032: closer flight takes over within ~15 s
@@ -126,8 +127,9 @@ def _section(cls, data: dict):
         kw["port_panels"] = tuple(int(x) for x in kw["port_panels"])
     if "categories" in kw:
         kw["categories"] = tuple(str(x).upper() for x in kw["categories"])
-    if "airlines" in kw:
-        kw["airlines"] = tuple(str(x).strip().upper() for x in kw["airlines"] if str(x).strip())
+    for key in ("airlines", "exclude_airlines"):
+        if key in kw:
+            kw[key] = tuple(str(x).strip().upper() for x in kw[key] if str(x).strip())
     if "exclude_operators" in kw:
         kw["exclude_operators"] = tuple(str(x).upper() for x in kw["exclude_operators"])
     return cls(**kw)

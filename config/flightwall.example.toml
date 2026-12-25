@@ -26,6 +26,8 @@ exclude_operators = ["EJA", "LXJ", "VJT", "EJM", "XOJ"]
 # code: SKW SkyWest, ENY Envoy, RPA Republic, JIA PSA, EDV Endeavor, GJS GoJet, ASH Mesa, AWI Air
 # Wisconsin, QXE Horizon. Example: airlines = ["UA", "AA", "SKW", "ENY", "RPA"]
 airlines = []
+# Never show these airlines (same code formats). Example: exclude_airlines = ["FDX", "UPS"]
+exclude_airlines = []
 stale_after_seconds = 30        # positions older than this are ignored
 switch_hysteresis_miles = 0.5   # new aircraft must be this much closer to take over
 min_dwell_seconds = 10          # keep showing an aircraft at least this long (D-032)
