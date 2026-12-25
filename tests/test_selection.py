@@ -66,8 +66,8 @@ def test_selector_dwell_and_hysteresis():
     assert pick([a], 0) == "a"
     assert pick([a, b], 30) == "a"                    # b only 0.2 mi closer: stays
     b2 = ac("b", 1.0)
-    assert pick([a, b2], 10) == "a"                   # 1 mi closer but dwell (20 s) not done
-    assert pick([a, b2], 25) == "b"                   # dwell done and > 0.5 mi closer
+    assert pick([a, b2], 5) == "a"                    # 1 mi closer but dwell (10 s) not done
+    assert pick([a, b2], 12) == "b"                   # dwell done and > 0.5 mi closer
     assert pick([a], 26) == "a"                       # b vanished: switch at once
     assert s.switches == 2
     assert s.choose([], 27) is None and s.current is None
@@ -157,3 +157,37 @@ def test_multi_leg_only_one_leg_fits():
     assert choose_leg(over_az, list(STOPS)) == (0, "only leg that fits")
     lost = Aircraft("a", 25.0, -80.0)
     assert choose_leg(lost, list(STOPS))[0] is None
+
+
+def test_closer_flight_takes_over_within_15_seconds():
+    """D-032: with default poll (5 s) and dwell (10 s) a clearly closer flight shows by the 3rd poll."""
+    from flightwall.config import ProvidersConfig
+
+    poll = ProvidersConfig().poll_interval_seconds
+    s = Selector(T)
+    far, near = ac("far", 8), ac("near", 3)
+    s.choose(candidates([far], *HOME, T), 0)
+    t = 0.0
+    while s.choose(candidates([far, near], *HOME, T), t).aircraft.hex != "near":
+        t += poll
+    assert t <= 15
+
+
+@pytest.mark.parametrize("entries,shown", [
+    ((), {"ual", "skw", "dal"}),
+    (("UA",), {"ual"}),
+    (("UAL", "SKW"), {"ual", "skw"}),
+    (("ua", "dl"), {"ual", "dal"}),
+    (("XX",), set()),
+])
+def test_airline_allowlist(entries, shown):
+    fleet = [ac("ual", 1, callsign="UAL1544"), ac("skw", 2, callsign="SKW5432"), ac("dal", 3, callsign="DAL88"),
+             ac("ga", 0.5, callsign="N172SP")]
+    t = replace(T, airlines=entries)
+    assert {c.aircraft.hex for c in candidates(fleet, *HOME, t)} == shown
+
+
+def test_airline_allowlist_with_all_traffic():
+    t = replace(T, commercial_only=False, airlines=("AAL",))
+    fleet = [ac("aal", 1, callsign="AAL7"), ac("ga", 0.5, callsign="N172SP")]
+    assert [c.aircraft.hex for c in candidates(fleet, *HOME, t)] == ["aal"]

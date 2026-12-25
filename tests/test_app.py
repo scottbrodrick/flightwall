@@ -122,7 +122,7 @@ def test_access_denied_fails_over_at_once_and_fallback_quota_is_respected():
 
 def test_access_denied_without_fallback_backs_off():
     t, clock = tracker(FakeProvider("p", [AccessDenied("403")]))
-    assert t.poll() is None and t._next_poll - clock.t == 8
+    assert t.poll() is None and t._next_poll - clock.t == 5
 
 
 def test_cli_list_falls_back(monkeypatch, capsys):
@@ -147,7 +147,7 @@ def test_backoff_and_degraded():
         before = clock.t
         t.poll()
         gaps.append(t._next_poll - before)
-    assert gaps == [8, 16, 32, 60, 60]
+    assert gaps == [5, 10, 20, 40, 60]
     assert t.degraded and t.state is None
 
 
@@ -182,9 +182,12 @@ def test_config_example_and_local(tmp_path):
     assert ex.is_placeholder_location and ex.tracking.commercial_only and ex.tracking.radius_miles == 15
     assert ex.providers.position == "adsb_fi" and ex.providers.position_fallback == "adsb_lol" and "EJA" in ex.tracking.exclude_operators
     local = tmp_path / "flightwall.toml"
-    local.write_text('[location]\nlatitude = 41.70\nlongitude = -88.20\n[tracking]\ncategories = ["a3"]\n')
+    local.write_text('[location]\nlatitude = 41.70\nlongitude = -88.20\n[tracking]\ncategories = ["a3"]\n'
+                     'airlines = ["ua", " SKW ", ""]\n')
     cfg = load_config(local)
     assert not cfg.is_placeholder_location and cfg.tracking.categories == ("A3",)
+    assert cfg.tracking.airlines == ("UA", "SKW")
+    assert ex.tracking.airlines == () and ex.providers.poll_interval_seconds == 5 and ex.tracking.min_dwell_seconds == 10
     bad = tmp_path / "bad.toml"
     bad.write_text("[location]\nlatitude = 141\nlongitude = 0\n")
     with pytest.raises(ValueError):

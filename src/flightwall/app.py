@@ -112,6 +112,14 @@ class Tracker:
         self._md: Metadata | None = None
         self.state: DisplayState | None = None
         self.started = clock()
+        if cfg.tracking.airlines:
+            from .selection import airline_codes
+
+            codes = airline_codes(cfg.tracking.airlines)
+            log.info("airlines filter: %s", ", ".join(sorted(codes)) or "none recognised")
+            bad = [e for e in cfg.tracking.airlines if not airline_codes([e])]
+            if bad:
+                log.warning("airlines filter: not recognised and ignored: %s", ", ".join(bad))
 
     # -- providers ---------------------------------------------------------------------------
     def _provider_order(self, now: float) -> list:
@@ -181,6 +189,7 @@ class Tracker:
             self._failures += 1
             self.status.last_error = str(e)
             self._next_poll = now + min(MAX_BACKOFF_S, interval * 2 ** (self._failures - 1))
+            log.warning("no data (%s); next try in %.0f s", e, self._next_poll - now)
             if self.degraded:
                 self.state = None
             return self.state

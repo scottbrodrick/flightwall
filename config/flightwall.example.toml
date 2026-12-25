@@ -21,9 +21,14 @@ include_military = true
 commercial_only = true
 # Airline-style callsigns that are really private business jets (NetJets, Flexjet, VistaJet, ...)
 exclude_operators = ["EJA", "LXJ", "VJT", "EJM", "XOJ"]
+# Only show these airlines (D-031). Empty = all airlines. Use callsign codes ("UAL") or IATA ("UA").
+# Regional flights (United Express, American Eagle, Delta Connection) use the regional carrier's
+# code: SKW SkyWest, ENY Envoy, RPA Republic, JIA PSA, EDV Endeavor, GJS GoJet, ASH Mesa, AWI Air
+# Wisconsin, QXE Horizon. Example: airlines = ["UA", "AA", "SKW", "ENY", "RPA"]
+airlines = []
 stale_after_seconds = 30        # positions older than this are ignored
 switch_hysteresis_miles = 0.5   # new aircraft must be this much closer to take over
-min_dwell_seconds = 20          # keep showing an aircraft at least this long
+min_dwell_seconds = 10          # keep showing an aircraft at least this long (D-032)
 
 [providers]
 # adsb_fi (no key, 1 req/s) | adsb_lol (500/day without key: polled every 3 min when used)
@@ -31,7 +36,7 @@ min_dwell_seconds = 20          # keep showing an aircraft at least this long
 position = "adsb_fi"
 position_fallback = "adsb_lol"
 metadata = "adsbdb"
-poll_interval_seconds = 8
+poll_interval_seconds = 5       # D-032. adsb.fi allows 1/s; adsb.lol fallback stays at 1 per 3 min
 request_timeout_seconds = 5
 
 [display]

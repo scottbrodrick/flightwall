@@ -4,6 +4,12 @@ All significant changes. Format loosely follows Keep a Changelog.
 
 ## [Unreleased]
 
+### Added / changed — 2026-12-25
+- Optional airline allowlist `[tracking] airlines` (D-031); `list` still shows everything and marks
+  what would be shown.
+- Poll every 5 s and minimum 10 s on screen, so a closer flight takes over within ~15 s (D-032).
+- Log line whenever data fails and the next try is delayed (back-off), to explain slow updates.
+
 ### Fixed — 2026-12-11 (multi-leg routes)
 - Flight numbers with several legs (e.g. PHX-ORD-MSN) now show only the leg being flown, chosen by
   climb/descent or heading near the connecting airport; hidden when unclear (D-030). `list` shows
