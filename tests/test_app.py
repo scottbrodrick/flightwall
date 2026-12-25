@@ -45,6 +45,9 @@ class FakeMetadata:
 
 
 class FakeRoutes:
+    daily_cap = 150
+    capped = False
+
     def __init__(self, result=(None, (None, None), ()), error=None):
         self.result, self.error, self.calls = result, error, 0
 
