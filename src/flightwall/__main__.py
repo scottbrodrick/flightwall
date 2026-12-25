@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import signal
 import sys
 import time
@@ -105,7 +106,8 @@ def cmd_list(cfg: Config, args) -> int:
         return 1
     loc = cfg.location
     wide = replace(t, radius_miles=t.radius_miles + 1, include_ground=True, min_altitude_ft=-2000,
-                   max_altitude_ft=10**6, categories=(), include_military=True, commercial_only=False,
+                   max_altitude_ft=10**6, categories=(), include_military=True, commercial_only=False, airlines=(),
+                   exclude_airlines=(),
                    stale_after_seconds=10**6)
     shown = {c.aircraft.hex for c in candidates(aircraft, loc.latitude, loc.longitude, t)}
     rows = candidates(aircraft, loc.latitude, loc.longitude, wide)
@@ -174,8 +176,11 @@ def cmd_run(cfg: Config, args) -> int:
     primary = make_provider(p.position, p.request_timeout_seconds)
     fallback = make_provider(p.position_fallback, p.request_timeout_seconds) \
         if p.position_fallback and p.position_fallback != p.position else None
-    tracker = app.Tracker(cfg, primary, fallback, AdsbdbClient(p.request_timeout_seconds),
-                          routes=AdsblolRouteClient(p.request_timeout_seconds))
+    routes = AdsblolRouteClient(p.request_timeout_seconds)
+    tracker = app.Tracker(cfg, primary, fallback, AdsbdbClient(p.request_timeout_seconds), routes=routes)
+    # Never log the key itself.
+    log.info("adsb.lol key: %s (route lookups up to %d/day)",
+             "set" if os.environ.get("ADSBLOL_API_KEY", "").strip() else "not set", routes.daily_cap)
 
     panels = cfg.matrix.parallel
     # Warm up everything that reads files (fonts, logos, the requests library) before the matrix starts.

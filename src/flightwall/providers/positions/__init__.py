@@ -8,7 +8,8 @@ from .readsb import ADSB_FI, ADSB_LOL, AIRPLANES_LIVE, ReadsbPointProvider
 # name -> (URL template, minimum seconds between requests without / with an API key)
 PROVIDERS = {
     "adsb_fi": (ADSB_FI, 0, 0),                 # 1 request/s allowed; we poll every 8 s
-    "adsb_lol": (ADSB_LOL, 180, 90),           # 500/day without key (480 at 180 s), 1,000/day with
+    "adsb_lol": (ADSB_LOL, 180, 150),          # 500/day without key (480 at 180 s); 1,000/day with
+                                               # a key, shared with route lookups (cap 400)
     "airplanes_live": (AIRPLANES_LIVE, 0, 0),  # feeder-only since 2026-08
 }
 # Optional free adsb.lol key (https://www.adsb.lol/request), kept out of git:

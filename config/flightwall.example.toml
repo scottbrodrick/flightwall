@@ -19,11 +19,22 @@ include_military = true
 # Airline flights only (ICAO airline prefix + flight number, e.g. UAL1544, SKW5432, FDX12):
 # hides private planes, N-number callsigns, military and helicopters (D-025). false = everything.
 commercial_only = true
-# Airline-style callsigns that are really private business jets (NetJets, Flexjet, VistaJet, ...)
-exclude_operators = ["EJA", "LXJ", "VJT", "EJM", "XOJ"]
+# Airline-style callsigns that aren't airlines: business jets (NetJets, Flexjet, VistaJet, ...)
+# and Civil Air Patrol (CAP)
+exclude_operators = ["EJA", "LXJ", "VJT", "EJM", "XOJ", "CAP"]
+# Only show these airlines (D-031). Empty = all airlines. Use callsign codes ("UAL") or IATA ("UA").
+# Regional flights (United Express, American Eagle, Delta Connection) use the regional carrier's
+# code: SKW SkyWest, ENY Envoy, RPA Republic, JIA PSA, EDV Endeavor, GJS GoJet, ASH Mesa, AWI Air
+# Wisconsin, QXE Horizon. Example: airlines = ["UA", "AA", "SKW", "ENY", "RPA"]
+airlines = []
+# Never show these airlines (same code formats). Example: exclude_airlines = ["FDX", "UPS"]
+exclude_airlines = []
 stale_after_seconds = 30        # positions older than this are ignored
+# Show the closest flight that HAS a route, skipping closer ones without (D-033). If no flight in
+# range has a route, the closest one is shown anyway.
+prefer_flights_with_route = true
 switch_hysteresis_miles = 0.5   # new aircraft must be this much closer to take over
-min_dwell_seconds = 20          # keep showing an aircraft at least this long
+min_dwell_seconds = 10          # keep showing an aircraft at least this long (D-032)
 
 [providers]
 # adsb_fi (no key, 1 req/s) | adsb_lol (500/day without key: polled every 3 min when used)
@@ -31,7 +42,7 @@ min_dwell_seconds = 20          # keep showing an aircraft at least this long
 position = "adsb_fi"
 position_fallback = "adsb_lol"
 metadata = "adsbdb"
-poll_interval_seconds = 8
+poll_interval_seconds = 5       # D-032. adsb.fi allows 1/s; adsb.lol fallback stays at 1 per 3 min
 request_timeout_seconds = 5
 
 [display]

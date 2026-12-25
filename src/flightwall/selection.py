@@ -46,6 +46,30 @@ def is_commercial(a: Aircraft, exclude_operators=()) -> bool:
     return bool(m) and m.group(1) not in exclude_operators
 
 
+def airline_codes(entries) -> frozenset[str]:
+    """Allowlist entries -> ICAO callsign codes. 3 letters are used as given; 2-character IATA codes
+    ("UA") are looked up in the airline index. Unknown entries are ignored (logged by the app)."""
+    from .logos import logo_index
+
+    by_iata = {}
+    for icao, rec in logo_index().items():
+        if rec.get("iata"):
+            by_iata.setdefault(rec["iata"].upper(), icao)
+    out = set()
+    for e in entries:
+        e = e.strip().upper()
+        if len(e) == 3 and e.isalpha():
+            out.add(e)
+        elif len(e) == 2 and e in by_iata:
+            out.add(by_iata[e])
+    return frozenset(out)
+
+
+def callsign_airline(a: Aircraft) -> str | None:
+    m = _AIRLINE_CALLSIGN.match((a.callsign or "").strip().upper())
+    return m.group(1) if m else None
+
+
 @dataclass(frozen=True)
 class Candidate:
     aircraft: Aircraft
@@ -58,6 +82,8 @@ def candidates(aircraft: list[Aircraft], home_lat: float, home_lon: float,
     """Aircraft that pass every filter, closest first."""
     out = []
     cats = set(tracking.categories)
+    allowed = airline_codes(tracking.airlines) if tracking.airlines else None
+    blocked = airline_codes(tracking.exclude_airlines)
     for a in aircraft:
         if a.seen_pos_s is not None and a.seen_pos_s > tracking.stale_after_seconds:
             continue
@@ -71,6 +97,9 @@ def candidates(aircraft: list[Aircraft], home_lat: float, home_lon: float,
         if a.military and not tracking.include_military:
             continue
         if tracking.commercial_only and not is_commercial(a, tracking.exclude_operators):
+            continue
+        if (allowed is not None or blocked) and (
+                (allowed is not None and callsign_airline(a) not in allowed) or callsign_airline(a) in blocked):
             continue
         d = haversine_miles(home_lat, home_lon, a.lat, a.lon)
         if d > tracking.radius_miles:

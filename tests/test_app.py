@@ -45,6 +45,9 @@ class FakeMetadata:
 
 
 class FakeRoutes:
+    daily_cap = 150
+    capped = False
+
     def __init__(self, result=(None, (None, None), ()), error=None):
         self.result, self.error, self.calls = result, error, 0
 
@@ -122,7 +125,7 @@ def test_access_denied_fails_over_at_once_and_fallback_quota_is_respected():
 
 def test_access_denied_without_fallback_backs_off():
     t, clock = tracker(FakeProvider("p", [AccessDenied("403")]))
-    assert t.poll() is None and t._next_poll - clock.t == 8
+    assert t.poll() is None and t._next_poll - clock.t == 5
 
 
 def test_cli_list_falls_back(monkeypatch, capsys):
@@ -147,7 +150,7 @@ def test_backoff_and_degraded():
         before = clock.t
         t.poll()
         gaps.append(t._next_poll - before)
-    assert gaps == [8, 16, 32, 60, 60]
+    assert gaps == [5, 10, 20, 40, 60]
     assert t.degraded and t.state is None
 
 
@@ -182,9 +185,12 @@ def test_config_example_and_local(tmp_path):
     assert ex.is_placeholder_location and ex.tracking.commercial_only and ex.tracking.radius_miles == 15
     assert ex.providers.position == "adsb_fi" and ex.providers.position_fallback == "adsb_lol" and "EJA" in ex.tracking.exclude_operators
     local = tmp_path / "flightwall.toml"
-    local.write_text('[location]\nlatitude = 41.70\nlongitude = -88.20\n[tracking]\ncategories = ["a3"]\n')
+    local.write_text('[location]\nlatitude = 41.70\nlongitude = -88.20\n[tracking]\ncategories = ["a3"]\n'
+                     'airlines = ["ua", " SKW ", ""]\n')
     cfg = load_config(local)
     assert not cfg.is_placeholder_location and cfg.tracking.categories == ("A3",)
+    assert cfg.tracking.airlines == ("UA", "SKW")
+    assert ex.tracking.airlines == () and ex.providers.poll_interval_seconds == 5 and ex.tracking.min_dwell_seconds == 10
     bad = tmp_path / "bad.toml"
     bad.write_text("[location]\nlatitude = 141\nlongitude = 0\n")
     with pytest.raises(ValueError):
@@ -279,3 +285,94 @@ def test_multi_leg_route_picks_leg_in_state():
     down = replace(UAL, vertical_rate_fpm=-1200, track_deg=40)
     s = app.build_state(Candidate(down, 4, 200), md)
     assert (s.route.origin.iata, s.route.destination.iata) == ("PHX", "ORD")
+
+
+class RouteMetadata:
+    """ADSBDB fake: routes by callsign; counts lookups."""
+
+    def __init__(self, routes, fail=()):
+        self.routes, self.fail, self.calls = routes, set(fail), []
+
+    def lookup(self, hex_, callsign):
+        self.calls.append(hex_)
+        if hex_ in self.fail:
+            raise ProviderError("down")
+        r = self.routes.get(callsign)
+        return Metadata(route=r[0], route_coords=r[1], route_source="adsbdb") if r else Metadata()
+
+
+def _plane(hex_, miles_south, cs):
+    return Aircraft(hex_, HOME[0] - miles_south / 69.05, HOME[1], callsign=cs, altitude_ft=9000)
+
+
+ORD_LAX = (Route(Airport("ORD"), Airport("LAX")), (ORD, LAX))
+
+
+def test_prefers_closest_flight_with_route():
+    near, far = _plane("near", 1, "SKW1"), _plane("far", 6, "UAL2")
+    md = RouteMetadata({"UAL2": ORD_LAX})
+    t, clock = tracker(FakeProvider("p", [[near, far]]), md=md)
+    s = t.poll()
+    assert s.aircraft.hex == "far" and s.route.destination.iata == "LAX"
+
+
+def test_no_route_anywhere_shows_closest():
+    t, _ = tracker(FakeProvider("p", [[_plane("near", 1, "SKW1"), _plane("far", 6, "UAL2")]]), md=RouteMetadata({}))
+    s = t.poll()
+    assert s.aircraft.hex == "near" and s.route is None
+
+
+def test_preference_can_be_turned_off():
+    cfg = Config(tracking=replace(Config().tracking, prefer_flights_with_route=False))
+    md = RouteMetadata({"UAL2": ORD_LAX})
+    t = app.Tracker(cfg, FakeProvider("p", [[_plane("near", 1, "SKW1"), _plane("far", 6, "UAL2")]]), None, md, clock=Clock())
+    assert t.poll().aircraft.hex == "near"
+
+
+def test_lookup_budget_and_pending_is_not_no_route():
+    planes = [_plane(f"p{i}", i + 1, f"SKW{i}") for i in range(5)] + [_plane("ual", 8, "UAL2")]
+    md = RouteMetadata({"UAL2": ORD_LAX})
+    t, clock = tracker(FakeProvider("p", [planes]), md=md)
+    assert t.poll().aircraft.hex == "p0"                   # only 3 looked up so far, none routed
+    assert len(md.calls) == 3
+    clock.t = t._next_poll
+    assert t.poll().aircraft.hex == "p0" and len(md.calls) == 6   # ual found, but p0's 10 s not up
+    clock.t = t._next_poll
+    assert t.poll().aircraft.hex == "ual"                  # dwell over: closest routed flight wins
+    assert len(md.calls) == 6                              # each aircraft looked up once (memo)
+
+
+def test_failed_lookup_is_retried_not_treated_as_no_route():
+    near = _plane("near", 1, "UAL9")
+    md = RouteMetadata({"UAL9": ORD_LAX}, fail={"near"})
+    t, clock = tracker(FakeProvider("p", [[near]]), md=md)
+    t.poll()
+    md.fail.clear()
+    clock.t += app.METADATA_RETRY_S + 1
+    assert t.poll().route is not None
+
+
+def test_closer_routed_flight_takes_over_within_15s():
+    a, b = _plane("a", 6, "UAL1"), _plane("b", 2, "UAL2")
+    md = RouteMetadata({"UAL1": ORD_LAX, "UAL2": ORD_LAX})
+    prov = FakeProvider("p", [[a]])
+    t, clock = tracker(prov, md=md)
+    t.poll()
+    start = clock.t
+    prov.results = [[a, b]]
+    while t.state.aircraft.hex != "b":
+        clock.t = t._next_poll
+        t.poll()
+    assert clock.t - start <= 15
+
+
+@pytest.mark.parametrize("why,capped,cat", [
+    ("shown", False, "shown"), ("shown leg PHX->ORD of PHX-ORD-MSN (x)", False, "shown"),
+    ("no route in the databases", False, "no-route"), ("no route in the databases", True, "no-route-cap"),
+    ("hidden: off the route (80 mi detour)", False, "hidden-detour"),
+    ("hidden: flying back toward the origin (route reversed?)", False, "hidden-direction"),
+    ("hidden: multi-leg PHX-ORD-MSN, can't tell which leg", False, "hidden-multileg"),
+    ("route incomplete", False, "incomplete"), ("hidden: no airport coordinates", False, "hidden-coords"),
+])
+def test_route_category(why, capped, cat):
+    assert app.route_category(why, capped) == cat

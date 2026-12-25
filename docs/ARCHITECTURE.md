@@ -8,7 +8,7 @@ Status: PROPOSED (Phase 1). Only `geo.py` exists in code today.
              Internet                                Raspberry Pi 4 (Pi OS Lite 64-bit)
  ┌─────────────────────────┐        ┌──────────────────────────────────────────────────────────┐
  │ adsb.fi / adsb.lol       │◄──────┤ flightwall-core (systemd, Restart=always, WatchdogSec)    │
- │  (positions, every ~8 s) │       │                                                          │
+ │  (positions, every ~5 s) │       │                                                          │
  │ ADSBDB (aircraft, routes)│◄──────┤  PositionProvider ─► Selector ─► MetadataService ─┐      │
  └─────────────────────────┘        │       (+fallback)      (geo.py)   (cache.py/SQLite)│      │
                                     │                                                   ▼      │
@@ -54,7 +54,7 @@ be swapped without touching the rest.
 
 ## 3. Runtime behavior
 
-- **Two loops:** data loop (every `poll_interval_seconds`, default 8 s) and render loop (~10 fps, only
+- **Two loops:** data loop (every `poll_interval_seconds`, default 5 s) and render loop (~10 fps, only
   redraws when state or clock changes). Matrix library refresh runs in its own C++ thread.
 - **States:** `TRACKING` (eligible aircraft), `IDLE` (none; configured idle mode), `DEGRADED`
   (data stale > 60 s: show last aircraft greyed out with a small "no data" indicator, then idle clock).
@@ -82,7 +82,7 @@ ASSUMPTION come from memory/community knowledge and must be re-checked before im
 | **ADSBDB** | — (metadata only) | Free | None | Not published (ASSUMPTION: modest) | Callsign → route | Hex → type, reg, operator, photo | Free public API | **Good — metadata** |
 | FlightAware AeroAPI | Flight status | Personal tier: no minimum, first $5/month of queries free; 10 result sets/min | Yes | 10/min | Authoritative routes | Yes | Personal/academic only | Optional later upgrade for route accuracy (D-011) |
 
-**Recommendation (D-027 replaces D-008; D-009):** adsb.fi (`/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`, 1 req/s, personal non-commercial) → fallback adsb.lol (500/day without key, so every 3 min) for positions at 8 s
+**Recommendation (D-027 replaces D-008; D-009):** adsb.fi (`/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`, 1 req/s, personal non-commercial) → fallback adsb.lol (500/day without key, so every 3 min) for positions at 5 s
 (≈ 10,800 requests/day, well within a 1 req/s limit); ADSBDB for aircraft and routes, cached.
 Total cost: $0. Keep an eye on the "may require feeding in the future" notes; a cheap local ADS-B
 receiver is the hedge (already in the enhancement list).

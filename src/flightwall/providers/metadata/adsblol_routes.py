@@ -18,6 +18,7 @@ URL = "https://api.adsb.lol/api/0/route/{callsign}"
 TTL_HIT = 86400
 TTL_MISS = 6 * 3600
 DAILY_CAP = 150          # leaves most of adsb.lol's 500/day for the position fallback
+DAILY_CAP_WITH_KEY = 400  # free key 1,000/day: 400 routes + backup positions every 150 s (576/day)
 
 
 def _s(v) -> str | None:
@@ -59,7 +60,9 @@ def parse(data) -> tuple[Route | None, tuple, tuple]:
 
 
 class AdsblolRouteClient:
-    def __init__(self, timeout: float = 5.0, session=None, clock=time.monotonic, daily_cap: int = DAILY_CAP):
+    def __init__(self, timeout: float = 5.0, session=None, clock=time.monotonic, daily_cap: int | None = None):
+        if daily_cap is None:
+            daily_cap = DAILY_CAP_WITH_KEY if os.environ.get("ADSBLOL_API_KEY", "").strip() else DAILY_CAP
         self.timeout = timeout
         self._session = session
         self._clock = clock
@@ -82,6 +85,13 @@ class AdsblolRouteClient:
             if key:
                 self._session.headers["x-api-key"] = key
         return self._session
+
+    @property
+    def capped(self) -> bool:
+        """True once today's lookup budget is spent (new callsigns get no route until it resets)."""
+        if self._clock() - self._day_start >= 86400:
+            return False
+        return self._used >= self.daily_cap
 
     def lookup(self, callsign: str | None) -> tuple[Route | None, tuple, tuple]:
         cs = (callsign or "").strip().upper()
